@@ -135,9 +135,10 @@ npx wrangler login               # once; local runs use your account's AI
 npm run dev
 ```
 
-Open <http://localhost:5173>. The app starts on its home page: a line-up
-of ten articles that changes on every refresh, each a print that starts its episode, and a search for any
-other. On an article, press **Watch this article**.
+Open <http://localhost:5173>. The app starts on its home page, laid out like
+Wikipedia's Main Page: a featured episode and ten more articles that change on
+every refresh, each a link that starts its episode, and a search for any other.
+On an article, press **Watch this article**.
 
 `npm run dev` runs the Worker in workerd, Cloudflare's runtime, so it behaves
 locally as it does once deployed.
