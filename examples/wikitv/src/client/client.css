@@ -926,8 +926,8 @@ ol.wtv-intro-steps li::marker { font: 600 13px var(--wtv-mono); color: var(--wtv
    The film fills the screen, darkened at its edges like a cinema. The article's
    name is set in a book serif over the narration. The chapters are instant
    prints laid along the top of a charcoal camera body, their names written by
-   hand, the one on air lifted out of the row; under them runs the narration's
-   waveform, lit in orange as it airs, and below that the camera's keys. The
+   hand, the one on air set straight; each print's picture develops from left to
+   right as its chapter airs, and below them are the camera's keys. The
    control room (every chapter's prompt, the script and the log) slides in from
    the right. */
 .wtv-backdrop, .wtv-theater, .wtv-tv, .wtv-bar-opening, .wtv-bar-theater {
@@ -962,7 +962,7 @@ ol.wtv-intro-steps li::marker { font: 600 13px var(--wtv-mono); color: var(--wtv
 .wtv-shade {
   background:
     radial-gradient(37% 30% at 86.5% 84%, rgba(17,11,12,.9), rgba(16,8,15,.47) 55%, rgba(17,6,9,0)),
-    linear-gradient(180deg, rgba(13,6,10,.78) 0%, rgba(21,8,15,.35) 6.3%, rgba(28,13,20,0) 16%, rgba(33,15,11,0) 50%, rgba(22,9,12,0) 62%, rgba(22,13,13,.61) 69%, #140f10 79%),
+    linear-gradient(180deg, rgba(13,6,10,.78) 0%, rgba(21,8,15,.35) 6.3%, rgba(28,13,20,0) 16%, rgba(33,15,11,0) 50%, rgba(22,9,12,0) 70%, rgba(22,13,13,.55) 82%, #140f10 94%),
     linear-gradient(90deg, rgba(17,10,13,.85) 0%, rgba(19,11,14,.31) 24%, rgba(28,12,10,0) 36.5%);
 }
 
@@ -1013,13 +1013,10 @@ ol.wtv-intro-steps li::marker { font: 600 13px var(--wtv-mono); color: var(--wtv
 .wtv-now-eq i:nth-child(4) { animation-delay: -.8s; animation-duration: .8s; }
 .wtv-now-eq i:nth-child(5) { animation-delay: -.35s; animation-duration: .95s; }
 .wtv-now-rule { display: block; width: 32px; height: 1px; background: rgba(250,211,170,.54); }
-button.wtv-now-ch {
-  display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 28ch; margin: 0; padding: 0; border: 0; background: none; cursor: pointer;
+.wtv-now-kicker .wtv-now-ch {
+  min-width: 0; max-width: 28ch;
   font: 520 19px var(--wtv-face); letter-spacing: -.02em; text-transform: none; color: var(--wtv-white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-button.wtv-now-ch:focus-visible { outline: 2px solid var(--wtv-gold); outline-offset: 3px; border-radius: 4px; }
-.wtv-strip-chevron { display: grid; place-items: center; color: #f6d6c5; transition: transform .3s var(--wtv-ease); }
-button.wtv-now-ch[aria-expanded="false"] .wtv-strip-chevron { transform: rotate(180deg); }
 /* The show style, as a tag over the title. */
 .wtv-now-style { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 clamp(2px, .5cqw, 8px) 12px; padding: 5px 12px 5px 10px; border-radius: 999px; background: rgba(12,8,8,.55); border: 1px solid rgba(255,147,95,.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 650 13px var(--wtv-face); letter-spacing: .1em; text-transform: uppercase; color: #ffd5b3; white-space: nowrap; animation: wtv-rise .5s ease both; }
 h1.wtv-now-title { font: 390 clamp(40px, min(9.6cqw, 15vh), 154px)/1.12 var(--wtv-book); letter-spacing: -.047em; color: var(--wtv-white); text-shadow: 0 4px 14px rgba(27,8,14,.25); padding-bottom: .08em; }
@@ -1028,17 +1025,13 @@ h1.wtv-now-title { font: 390 clamp(40px, min(9.6cqw, 15vh), 154px)/1.12 var(--wt
 .wtv-saying { color: #ff8d53; font-weight: 590; }
 .wtv-coming { color: #dbc8c2; font-weight: 430; }
 
-/* The camera body: charcoal with a satin brush, a rolled metal edge where the prints come out. */
+/* The camera body: a dark foot under the keys and the prints, with no edge: it fades up into the picture.
+   The padding carries the fade 48px above the body's own height. */
 .wtv-tv-controls { left: var(--wtv-inset); right: var(--wtv-inset); bottom: clamp(8px, .75cqw, 12px); gap: 0; }
 .wtv-tv-controls::before {
   content: ""; position: absolute; z-index: -1; left: calc(-1 * var(--wtv-inset)); right: calc(-1 * var(--wtv-inset)); bottom: calc(-1 * clamp(8px, .75cqw, 12px));
-  height: calc(var(--wtv-under) + var(--wtv-print-h) * .31 + clamp(8px, .75cqw, 12px)); pointer-events: none;
-  background:
-    linear-gradient(180deg, #342d2d 0, #948c84 1.3px, #514846 3px, #27201e 4.7px, #120e0e 7.1px, #151010 10px, rgba(16,14,14,1) 10px, rgba(23,20,20,.67) 27px, rgba(35,31,30,0) 55px),
-    linear-gradient(180deg, rgba(5,3,5,.87) 0%, rgba(7,5,7,.4) 15.5%, rgba(68,57,49,.1) 38%, rgba(33,29,26,.07) 53%, rgba(16,13,12,.15) 56.5%, rgba(48,45,43,.29) 72%, rgba(11,9,10,.38) 100%),
-    linear-gradient(90deg, rgba(2,2,4,.36), rgba(23,19,14,.13) 13%, rgba(247,227,202,.035) 43%, rgba(36,28,22,.11) 88%, rgba(3,3,4,.32)),
-    repeating-linear-gradient(180deg, rgba(255,255,255,.018) 0 1px, rgba(0,0,0,.03) 1px 2px, rgba(255,255,255,0) 2px 3px),
-    #282625;
+  height: calc(var(--wtv-under) + var(--wtv-print-h) * .31 + clamp(8px, .75cqw, 12px)); padding-top: 48px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(14,11,11,0), rgba(14,11,11,.72) 48px, rgba(14,11,11,.94));
 }
 /* The prints, slightly askew, as they came out of the camera. The row scrolls sideways when there are many. */
 .wtv-prints {
@@ -1051,25 +1044,26 @@ h1.wtv-now-title { font: 390 clamp(40px, min(9.6cqw, 15vh), 154px)/1.12 var(--wt
 .wtv-prints::-webkit-scrollbar { display: none; }
 /* The last note skips to the article's next part, on a note of another colour. */
 .wtv-reel-next .wtv-print.wtv-note { cursor: pointer; background: linear-gradient(170deg, rgba(255,255,255,.3), transparent 22%), linear-gradient(-48deg, rgba(160,60,20,.25) 0, rgba(255,200,170,0) 16%), #ffb38a; }
-.wtv-reel-next .wtv-print.wtv-note:hover { transform: rotate(0deg) translateY(-4px); }
 .wtv-reel-next .wtv-print-n { color: #a8401a; }
-/* It has no stretch of waveform under it: it stands on the same line as the prints, over where the wave would be. */
-.wtv-print-slot.wtv-reel-next { margin-bottom: 40px; }
 /* The strip's box reaches up over the chapter line (room for the print on air, which stands taller),
    and would take the clicks meant for it. Only the prints themselves take clicks. */
 .wtv-prints { pointer-events: none; }
 .wtv-prints > * { pointer-events: auto; }
-.wtv-print-slot { flex: 0 0 var(--wtv-print-w); display: flex; flex-direction: column; margin: 0; min-width: 0; transition: flex-basis .45s var(--wtv-ease); }
-.wtv-print-slot.wtv-reel-onair { flex-basis: calc(var(--wtv-print-w) * 1.277); }
+.wtv-print-slot { flex: 0 0 var(--wtv-print-w); display: flex; flex-direction: column; margin: 0; min-width: 0; }
 .wtv-print {
   position: relative; display: block; width: 100%; aspect-ratio: 188 / 229; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 1.5px; cursor: pointer;
   container-type: inline-size; color: var(--wtv-ink); text-align: left; font: inherit; transform: rotate(var(--wtv-tilt, 0deg)); transform-origin: 50% 100%;
   background: linear-gradient(145deg, rgba(255,255,255,.25), rgba(250,241,227,0) 30%, rgba(174,144,117,.07) 66%, rgba(223,207,184,.1) 95%, rgba(255,248,235,.75)), #f7f3e9;
   box-shadow: 0 1px .5px #d6c3a9, -1px 3px 4px rgba(6,3,8,.77), -4px 9px 15px rgba(10,5,8,.61), inset 0 0 0 .85px rgba(255,255,255,.5);
-  transition: transform .45s var(--wtv-ease), box-shadow .3s; -webkit-tap-highlight-color: transparent;
+  -webkit-tap-highlight-color: transparent;
 }
-.wtv-print:hover { transform: rotate(0deg) translateY(-6px); }
 .wtv-print:focus-visible { outline: 2px solid var(--wtv-gold); outline-offset: 3px; }
+/* Under a mouse, that one print grows from its foot, quickly, over its neighbours. */
+@media (hover: hover) {
+  .wtv-prints .wtv-print { transition: transform .12s ease-out; }
+  .wtv-prints .wtv-print:hover { transform: scale(1.22); z-index: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .wtv-prints .wtv-print { transition: none; } }
 .wtv-print-exposure {
   position: absolute; left: 5.85cqw; right: 5.85cqw; top: 5.85cqw; aspect-ratio: 166 / 164; overflow: hidden; border-radius: .7px;
   background: linear-gradient(160deg, #4a403b, #2a2220 55%, #1c1716); box-shadow: inset 0 0 0 .8px rgba(26,14,23,.46), inset .5px .7px 2px rgba(35,18,17,.37);
@@ -1092,8 +1086,8 @@ h1.wtv-now-title { font: 390 clamp(40px, min(9.6cqw, 15vh), 154px)/1.12 var(--wt
   position: absolute; left: 5cqw; right: 5cqw; bottom: 5.3cqw; text-align: center; font: 650 13.8cqw/1.2 var(--wtv-hand); letter-spacing: -.017em; color: var(--wtv-ink);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform: rotate(-1.3deg);
 }
-/* On air: lifted, straight, its name underlined in orange. */
-.wtv-reel-onair .wtv-print { transform: none; box-shadow: 0 1px .5px #d6c3a9, -1px 4px 6px rgba(6,3,8,.8), -6px 16px 26px rgba(10,5,8,.7), inset 0 0 0 .85px rgba(255,255,255,.5); }
+/* On air: straight, ringed in orange, its name underlined. */
+.wtv-reel-onair .wtv-print { transform: none; box-shadow: 0 0 0 2px #ee5a24, -1px 4px 6px rgba(6,3,8,.8), 0 0 14px rgba(255,105,36,.35), inset 0 0 0 .85px rgba(255,255,255,.5); }
 .wtv-reel-onair .wtv-print-n { left: 3cqw; width: 12cqw; height: 12cqw; bottom: 6.6cqw; display: grid; place-items: center; box-sizing: border-box; border: 1.6px solid #ee5a24; border-radius: 50%; color: #ee5a24; font-size: 6.4cqw; font-weight: 650; }
 .wtv-reel-onair .wtv-print-title { left: 6cqw; right: 6cqw; padding-bottom: .5cqw; background: linear-gradient(#ee5a24, #ee5a24) 0 100% / 100% 2px no-repeat; border-radius: 1px; color: #2a1d1c; }
 /* Not filmed yet: the print is still developing. */
@@ -1118,15 +1112,11 @@ h1.wtv-now-title { font: 390 clamp(40px, min(9.6cqw, 15vh), 154px)/1.12 var(--wt
 .wtv-reel-onair .wtv-note .wtv-print-title { background: linear-gradient(#e0531c, #e0531c) 0 100% / 70% 2px no-repeat; padding-bottom: 1.5cqw; }
 .wtv-reel-failed .wtv-note { opacity: .5; }
 
-/* Under each print, its stretch of the narration. */
-.wtv-print-wave { position: relative; display: flex; align-items: center; justify-content: space-between; height: 26px; margin: 7px 2px; }
-.wtv-print-wave i { display: block; flex: none; width: 2.5px; min-height: 3px; border-radius: 2px; background: var(--wtv-rest); box-shadow: 0 1px 1.2px rgba(3,2,3,.9); transition: background .25s; }
-.wtv-print-wave i.on { background: var(--wtv-gold); box-shadow: 0 1px 1.3px rgba(0,0,0,.74), 0 0 3px rgba(255,105,36,.4); }
-.wtv-print-slot + .wtv-print-slot .wtv-print-wave::before { content: ""; position: absolute; left: calc(-.5 * clamp(10px, 1.25cqw, 20px) - 3px); top: 4px; bottom: 4px; width: 1.45px; background: linear-gradient(rgba(217,209,190,.5) 0 4px, transparent 4px calc(100% - 4px), rgba(217,209,190,.5) calc(100% - 4px)); }
-/* The playhead: a line and its handle on the right edge of a carrier as wide as the wave. Player.tsx moves the carrier with a transform (from -100% to 0), so the head travels without a layout. */
-.wtv-print-head { position: absolute; left: 0; right: 0; top: -2px; bottom: -2px; pointer-events: none; transition: transform .25s linear; }
-.wtv-print-head::after { content: ""; position: absolute; top: 0; bottom: 0; right: -1.3px; width: 2.6px; border-radius: 2px; background: #fff6ea; box-shadow: 0 1px 2px rgba(19,10,4,.85); }
-.wtv-print-head::before { content: ""; position: absolute; top: -6px; right: -5.6px; width: 11.2px; height: 11.2px; border-radius: 50%; background: #fff6ea; box-shadow: 0 1px 2.4px rgba(27,10,0,.78), 0 0 6px rgba(253,182,121,.33); }
+/* Progress: what has not aired yet lies under a veil that takes the picture's colour, like a print still
+   developing. Player.tsx moves the veil off to the right with a transform as the chapter airs, and on the
+   print on air its left edge is a bright line. */
+.wtv-print-veil { position: absolute; inset: 0; background: rgba(24,16,14,.28); -webkit-backdrop-filter: grayscale(1) brightness(.72); backdrop-filter: grayscale(1) brightness(.72); transition: transform .25s linear; }
+.wtv-print-veil.wtv-print-head { box-shadow: -2px 0 0 #ff7a3c, -3px 0 8px rgba(255,105,36,.7); }
 
 /* The camera's keys: a timecode window, the volume fader, metal skip keys around the orange key, and a row of option keys. */
 .wtv-transport { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(10px, 1.4cqw, 22px); min-height: 72px; }
@@ -1167,7 +1157,7 @@ h1.wtv-now-title { font: 390 clamp(40px, min(9.6cqw, 15vh), 154px)/1.12 var(--wt
 
 /* Tablets and phones: no prints; the control room is the chapter list under the picture, opened by its key in the row. */
 @media (max-width: 1000px) {
-  .wtv-prints, .wtv-top, .wtv-now-rule, button.wtv-now-ch .wtv-strip-chevron { display: none; }
+  .wtv-prints, .wtv-top, .wtv-now-rule { display: none; }
   .wtv-tv { --wtv-under: 76px; }
   .wtv-tv-controls::before { height: 86px; }
   .wtv-bar-opening, .wtv-bar-theater { height: 76px; }
@@ -1222,7 +1212,7 @@ h1.wtv-now-title { font: 390 clamp(40px, min(9.6cqw, 15vh), 154px)/1.12 var(--wt
 @media (max-height: 860px) { .wtv-end-card p, .wtv-end-kicker { display: none; } }
 /* Upright there is room for the chapter prints: three or so at a time in a row above the keys that scrolls sideways, put away with the control room open. */
 @media (max-width: 640px) and (min-height: 521px) {
-  .wtv-tv.wtv-tall.wtv-mode-theater { --wtv-print-w: 104px; }
+  .wtv-tv.wtv-tall.wtv-mode-theater { --wtv-print-w: 88px; }
   .wtv-tv.wtv-tall.wtv-mode-theater .wtv-prints { display: flex; gap: 10px; margin: 0 -6px; padding: 6px 10px 0; scroll-padding: 0 10px; -webkit-overflow-scrolling: touch; }
   .wtv-theater.wtv-tall:not(.wtv-guide-off) + .wtv-tv .wtv-prints { display: none; }
 }
@@ -1285,7 +1275,7 @@ h1.wtv-now-title { font: 390 clamp(40px, min(9.6cqw, 15vh), 154px)/1.12 var(--wt
 
 /* ---- Instant Prints · the article page ----
    The page before Watch in the same warm darkroom as the episode: the bar is
-   the camera's charcoal body with its rolled metal edge, its keys are metal in
+   the camera's dark body, its keys are metal in
    dark collars, Watch is the camera's orange key, and the cards are warm
    charcoal. Wikipedia's own page stays as it is. */
 :root {
@@ -1441,10 +1431,11 @@ ol.wtv-chapters { background: linear-gradient(rgba(182,200,220,.3), rgba(182,200
 /* ---- The camera's keys, in one row with the prints ----
    The camera body is only as tall as the prints' foot. Pause and the volume sit on its left, the prints
    come out of its middle, and the menu key on its right holds everything else (TvMenu in Episode.tsx).
-   The keys are centred in the body: it stands 40px (the waveform) and .31 of a print over the row's foot. */
-.wtv-tv { --wtv-print-w: clamp(84px, min(8cqw, 12.5vh), 128px); --wtv-pad: clamp(8px, .75cqw, 12px); --wtv-under: calc(var(--wtv-pad) + 40px); }
+   The prints are one size. The keys are centred in the body: it stands 12px and .31 of a print over the row's foot. */
+.wtv-tv { --wtv-print-w: clamp(72px, min(7cqw, 11.5vh), 112px); --wtv-pad: clamp(8px, .75cqw, 12px); --wtv-under: calc(var(--wtv-pad) + 12px); }
+.wtv-print-slot { margin-bottom: 12px; }
 .wtv-transport { display: flex; align-items: flex-end; justify-content: flex-start; gap: clamp(12px, 1.6cqw, 26px); min-height: 0; }
-.wtv-transport-left, .wtv-transport-right { flex: none; gap: clamp(10px, 1.1cqw, 16px); height: calc(40px + var(--wtv-print-h) * .31); }
+.wtv-transport-left, .wtv-transport-right { flex: none; gap: clamp(10px, 1.1cqw, 16px); height: max(56px, calc(12px + var(--wtv-print-h) * .31)); }
 .wtv-transport-right { margin-left: auto; }
 /* Between the keys the prints scroll, and fade at the two ends instead of being cut. */
 .wtv-transport .wtv-prints {
@@ -1571,21 +1562,18 @@ ol.wtv-chapters { background: linear-gradient(rgba(182,200,220,.3), rgba(182,200
    16:9 above the camera's body (the screen runs on under the body, as on a computer). The control room is
    the chapter list below, and with it put away the TV sits in the middle of the screen. */
 @media (min-width: 641px) and (max-width: 1000px) and (min-height: 521px) {
-  /* The camera body over the picture's foot: 40px of waveform, .31 of an 84px print, and its padding. */
-  :root { --wtv-cam: 90px; --wtv-tab-inset: clamp(16px, 3.45vw, 55px); }
+  /* The camera body over the picture's foot: 12px, .31 of a print, and its padding. */
+  :root { --wtv-cam: 62px; --wtv-tab-inset: clamp(16px, 3.45vw, 55px); }
   .wtv-theater { grid-template-rows: calc(min(56.25vw, 62dvh) + var(--wtv-cam)) minmax(0, 1fr); }
   .wtv-guide-off.wtv-theater { grid-template-rows: calc(min(56.25vw, 62dvh) + var(--wtv-cam)) 0; }
   .wtv-bar-opening, .wtv-bar-theater { padding: 0 var(--wtv-tab-inset); }
   .wtv-tv.wtv-mode-theater .wtv-top { top: calc((76px - 38px) / 2); right: var(--wtv-tab-inset); }
-  .wtv-tv { --wtv-under: calc(var(--wtv-pad) + 40px); }
   .wtv-tv-controls { position: absolute; padding: 0; }
   .wtv-tv-controls::before { display: block; height: calc(var(--wtv-under) + var(--wtv-print-h) * .31 + var(--wtv-pad)); }
   .wtv-transport { min-height: 0; }
-  .wtv-transport-left, .wtv-transport-right { height: calc(40px + var(--wtv-print-h) * .31); }
   .wtv-key-main { width: 52px; height: 52px; }
   .wtv-tv.wtv-mode-theater .wtv-prints { display: flex; }
   .wtv-now-rule { display: block; }
-  button.wtv-now-ch .wtv-strip-chevron { display: grid; }
   /* The show style, the article's name, the narration and the chapter line, as on a computer, a size down. */
   .wtv-now-style { display: inline-flex; }
   h1.wtv-now-title { display: block; font-size: clamp(40px, 8cqw, 72px); }
@@ -1631,28 +1619,5 @@ ol.wtv-chapters { background: linear-gradient(rgba(182,200,220,.3), rgba(182,200
   .wtv-bar-opening .wtv-bar-word, .wtv-bar-theater .wtv-bar-word { display: inline; font-size: 17px; }
 }
 
-/* Small prints (as the episode starts): tiny polaroids on the camera's edge, their pictures and nothing
-   written, over a finer waveform. Everything sized from a print (the camera, the title's place) follows the
-   width set here. They grow while a mouse is over them, and once opened (Episode.tsx, printsBig). */
-.wtv-tv.wtv-strip-hidden { --wtv-print-w: 40px; }
-.wtv-tv.wtv-tall.wtv-mode-theater.wtv-strip-hidden { --wtv-print-w: 36px; }
-.wtv-strip-hidden .wtv-prints { gap: 8px; }
-.wtv-strip-hidden .wtv-print-title, .wtv-strip-hidden .wtv-print-stamp, .wtv-strip-hidden .wtv-note-text, .wtv-strip-hidden .wtv-note-top, .wtv-strip-hidden .wtv-note-tape { display: none; }
-.wtv-strip-hidden .wtv-print { cursor: pointer; }
-.wtv-strip-hidden .wtv-print:hover { transform: rotate(0deg) translateY(-3px); }
-.wtv-strip-hidden .wtv-reel-onair .wtv-print { box-shadow: 0 0 0 1.5px #ee5a24, -1px 3px 5px rgba(6,3,8,.8), 0 0 10px rgba(255,105,36,.35); }
-.wtv-strip-hidden .wtv-print-wave i:nth-child(2n) { display: none; }
-.wtv-strip-hidden .wtv-print-wave i { width: 1.5px; }
-.wtv-strip-hidden .wtv-print-wave::before { display: none; }
-/* Grown, they come up out of the camera. */
-@keyframes wtv-print-grow { from { scale: .45; opacity: .6; } }
-.wtv-tv:not(.wtv-strip-hidden) .wtv-prints .wtv-print { animation: wtv-print-grow .26s var(--wtv-ease) both; }
-@media (prefers-reduced-motion: reduce) { .wtv-tv:not(.wtv-strip-hidden) .wtv-prints .wtv-print { animation: none; } }
-/* On a computer or a tablet the camera is only as tall as its keys under small prints, and the title and
-   narration sit just over them, moving with them as they grow. */
-@media (min-width: 641px) and (min-height: 521px) {
-  .wtv-tv:not(.wtv-mode-pip) .wtv-strip-off.wtv-tv-controls::before { height: calc(var(--wtv-under) + 24px + var(--wtv-pad)); }
-  .wtv-tv:not(.wtv-mode-pip) .wtv-strip-off .wtv-transport-left, .wtv-tv:not(.wtv-mode-pip) .wtv-strip-off .wtv-transport-right { height: 64px; }
-  .wtv-tv.wtv-strip-hidden:not(.wtv-mode-pip) .wtv-now { bottom: calc(var(--wtv-under) + var(--wtv-print-h) + 28px); }
-  .wtv-tv:not(.wtv-mode-pip) .wtv-now { transition: bottom .26s var(--wtv-ease), translate .45s var(--wtv-ease); }
-}
+/* Upright on a phone or tablet, a tap on the picture puts the prints away (Episode.tsx, stripOpen). */
+.wtv-tv.wtv-tall.wtv-strip-hidden .wtv-prints { display: none; }

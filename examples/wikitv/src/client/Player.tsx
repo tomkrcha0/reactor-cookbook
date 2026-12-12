@@ -1,5 +1,5 @@
 // The broadcast's on-screen pieces that follow the clock: the narration line,
-// the chapters as a row of instant prints over the narration's waveform, and
+// the chapters as a row of instant prints that develop as they air, and
 // the running time. A live episode can't be paused or
 // scrubbed, so "program time" is the time the episode would have played to if
 // every chapter ran its full clip: chapter n starts at n × clip length.
@@ -90,7 +90,7 @@ const STRIP_LABEL: Partial<Record<StripState, string>> = {
   failed: "lost reel",
 };
 
-/** A string's hash, as a seed: the same chapter always draws the same wave and lies at the same angle. */
+/** A string's hash, as a seed: the same chapter always lies at the same angle. */
 function seed(text: string): number {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
@@ -102,27 +102,12 @@ function random(s: number) {
   return () => ((x = Math.imul(x ^ (x >>> 15), 2246822507) ^ Math.imul(x ^ (x >>> 13), 3266489909)) >>> 0) / 4294967296;
 }
 
-const BARS = 34;
-
-/** A chapter's stretch of the narration's waveform: louder phrases, quieter breaths, soft at the edges. */
-function bars(key: string): number[] {
-  const rand = random(seed(key));
-  let level = 0.55;
-  return Array.from({ length: BARS }, (_, j) => {
-    const f = j / (BARS - 1);
-    const envelope = 0.55 + 0.2 * Math.sin(10.5 * f + 0.37) + 0.19 * Math.sin(21.1 * f + 1.2) + 0.12 * Math.sin(37.65 * f - 1.14);
-    const u = rand();
-    level = 0.52 * level + 0.48 * u;
-    const ramp = Math.min(1, 0.27 + Math.min(j, BARS - 1 - j) * 0.22);
-    return Math.max(0.08, Math.min(1, ramp * envelope * (u * 0.83 + 0.64 * level + 0.25)));
-  });
-}
-
 /**
  * The chapters as instant prints, laid along the top of the camera: each
  * chapter's still with its start time printed in the corner and its name
- * written under it by hand, the one on air lifted out of the row. Under each
- * print runs its stretch of the narration, lit as it airs. A chapter with no
+ * written under it by hand, the one on air set straight. A print's picture
+ * develops from left to right as its chapter airs, so the row shows how far
+ * the episode has come. A chapter with no
  * picture yet is a handwritten sticky note instead of a print.
  */
 export function FilmStrip({
@@ -134,10 +119,7 @@ export function FilmStrip({
   clock,
   next,
   onOpen,
-  onPeek,
 }: {
-  /** A mouse is over the prints, or has left them: small prints grow while it stays. */
-  onPeek?: (over: boolean) => void;
   /** The article's next part, when it has one: a last note that skips to it. */
   next?: { part: number; teaser: string; go: () => void } | null;
   id: string;
@@ -164,12 +146,7 @@ export function FilmStrip({
   }, [onAir]);
 
   return (
-    <ol
-      className="wtv-prints"
-      ref={list}
-      onPointerEnter={(e) => e.pointerType === "mouse" && onPeek?.(true)}
-      onPointerLeave={(e) => e.pointerType === "mouse" && onPeek?.(false)}
-    >
+    <ol className="wtv-prints" ref={list}>
       {titles.map((title, i) => {
         const state = states[i] ?? "waiting";
         return (
@@ -206,9 +183,8 @@ export function FilmStrip({
 }
 
 /**
- * One print (or sticky note) and its stretch of the waveform. The strip ticks
- * four times a second, but only the print on air changes between ticks:
- * memo() leaves the others, and their thirty-odd bars each, alone.
+ * One print (or sticky note). The strip ticks four times a second, but only
+ * the print on air changes between ticks: memo() leaves the others alone.
  */
 const Print = memo(function Print({
   id,
@@ -232,12 +208,11 @@ const Print = memo(function Print({
   still: string | null;
   /** How much of this chapter has aired, from 0 to 1. */
   played: number;
-  /** The playhead is over this print. */
+  /** This chapter is on air: the edge of what has developed is drawn as a line. */
   head: boolean;
   onOpen: (index: number) => void;
 }) {
   const tilt = useMemo(() => (random(seed(id))() - 0.5) * 5.2, [id]);
-  const wave = useMemo(() => bars(id), [id]);
   const label = STRIP_LABEL[state];
   return (
     <li className={`wtv-print-slot wtv-reel-${state}`} style={{ "--wtv-tilt": `${tilt.toFixed(2)}deg` } as React.CSSProperties}>
@@ -246,6 +221,8 @@ const Print = memo(function Print({
           <span className="wtv-print-exposure" aria-hidden="true">
             {/* It develops as it loads: faded in once, never swapped (see printStill in Episode.tsx). */}
             <img src={still} alt="" onLoad={(e) => e.currentTarget.classList.add("wtv-developed")} />
+            {/* What has not aired yet lies under a veil, moved off to the right with a transform as the chapter airs: no layout as it travels. */}
+            {played < 1 && <i className={`wtv-print-veil${head ? " wtv-print-head" : ""}`} style={{ transform: `translateX(${(played * 100).toFixed(2)}%)` }} />}
             <span className="wtv-print-stamp">{label ?? timecode(start)}</span>
           </span>
           <span className="wtv-print-title">{title}</span>
@@ -261,13 +238,6 @@ const Print = memo(function Print({
           {note ? <span className="wtv-note-text">{note}</span> : null}
         </button>
       )}
-      <span className="wtv-print-wave" aria-hidden="true">
-        {wave.map((v, j) => (
-          <i key={j} className={(j + 0.5) / BARS <= played ? "on" : ""} style={{ height: `${Math.round(v * 100)}%` }} />
-        ))}
-        {/* The playhead rides the right edge of a carrier as wide as the wave, moved with a transform: no layout as it travels. */}
-        {head && <b className="wtv-print-head" style={{ transform: `translateX(${((played - 1) * 100).toFixed(2)}%)` }} />}
-      </span>
     </li>
   );
 });
