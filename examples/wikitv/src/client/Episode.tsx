@@ -40,6 +40,11 @@ export type Mode = "opening" | "theater" | "pip" | "closing";
 export type OnAir = { show: string; chapter: number; total: number; title: string } | null;
 
 const TAP_HINT_KEY = "wtv_tap_hint_seen";
+/**
+ * The picture takes the screen's shape: a phone or a tablet held upright asks the model for a 9:16
+ * picture, which fills its screen; anything wider, or held sideways, gets 16:9 edge to edge.
+ */
+const UPRIGHT = "(max-width: 1000px) and (orientation: portrait)";
 
 const JOKES = [
   "Reading every citation so you don't have to",
@@ -160,11 +165,11 @@ function Episode(props: {
   // The control room shows the chapters, or behind its "i" key the script, the log and the credits.
   const [guideAbout, setGuideAbout] = useState(false);
   const [stripOpen, setStripOpen] = useState(true);
-  // Upright on a phone, a tap on the picture puts the prints away: said once, the first time they come up.
+  // Upright on a phone or tablet, a tap on the picture puts the prints away: said once, the first time they come up.
   const [tapHint, setTapHint] = useState(false);
-  // A phone held upright asks the model for a 9:16 picture, which fills its screen. The picture's
-  // shape is fixed before the first clip is queued, so turning the phone later does not change it.
-  const [tall, setTall] = useState(() => matchMedia("(max-width: 640px) and (orientation: portrait)").matches);
+  // A phone or tablet held upright asks the model for a 9:16 picture, which fills its screen (UPRIGHT). The
+  // picture's shape is fixed before the first clip is queued, so turning the device later does not change it.
+  const [tall, setTall] = useState(() => matchMedia(UPRIGHT).matches);
   const shaped = useRef(!tall);
   const tallRef = useRef(tall);
   tallRef.current = tall;

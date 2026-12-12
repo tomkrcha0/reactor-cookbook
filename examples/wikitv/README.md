@@ -36,10 +36,12 @@ and the later chapters are filmed while the earlier ones play.
 - **It plays on.** An article with more than one story is told in parts, and
   the next part plays straight on in the same session: it is planned while the
   part before it plays.
-- **Upright on a phone.** A phone held upright asks the model for a 9:16
-  picture (`setCanvas`), so the episode fills the screen, with the chapter
-  prints three or so at a time in a row above the keys. A tap on the picture
-  puts the prints away (the TV says so once). Everything else gets 16:9.
+- **Every screen.** The picture takes the screen's shape. A phone or tablet
+  held upright asks the model for a 9:16 picture (`setCanvas`) that fills the
+  screen; a computer, or a tablet or phone held sideways, gets 16:9 edge to
+  edge. On a computer or a tablet the camera runs along the picture's foot with
+  the prints coming out of it; on a phone the prints are a row of their own
+  above the keys, and a tap on the picture puts them away (the TV says so once).
 - **Read along.** The TV moves to a corner and the page follows the section on
   air.
 - **Turn it off.** The TV switches off like an old CRT, and the page comes back

@@ -1192,12 +1192,15 @@ h1.wtv-now-title { font: 390 clamp(40px, min(9.6cqw, 15vh), 154px)/1.12 var(--wt
   .wtv-guide-off.wtv-theater { grid-template-rows: calc(min(56.25vw, 62dvh) + 76px) 0; align-content: center; }
 }
 /* Tablets and phones: of the top row only the search stays, and it sits in the bar, to the right of the logos.
-   The bar's off key makes room for it: the TV is turned off by the last key of the row under the picture.
-   The search belongs to the TV, which is lifted over the bar so the field can be reached (fixed to the
-   window, so the screen does not clip it). Not on a phone held sideways, where the bar lies over the
-   picture and keeps its off key. */
-@media (max-width: 1000px) and (min-height: 521px) {
+   The bar's off key makes room for it: the TV is turned off by the last key of its camera.
+   The search belongs to the TV (fixed to the window, so the screen does not clip it). On a phone the bar is
+   a solid strip above the TV, so the TV is lifted over it there; on a tablet the bar is see-through over the
+   picture and lets clicks pass, so the search shows and takes clicks without it, and the logos stay in view.
+   Not on a phone held sideways, where the bar lies over the picture and keeps its off key. */
+@media (max-width: 640px) and (min-height: 521px) {
   .wtv-tv.wtv-mode-theater { z-index: 61; }
+}
+@media (max-width: 1000px) and (min-height: 521px) {
   .wtv-tv.wtv-mode-theater .wtv-top { display: flex; position: fixed; top: calc((var(--wtv-bar-h) - 38px) / 2); right: 8px; left: auto; height: 38px; }
   .wtv-top > :not(.wtv-search) { display: none; }
   .wtv-top .wtv-search { width: 156px; height: 38px; padding-left: 12px; gap: 8px; }
@@ -1561,3 +1564,67 @@ ol.wtv-chapters { background: linear-gradient(rgba(182,200,220,.3), rgba(182,200
 .wtv-tv.wtv-mode-pip .wtv-key-round { width: 32px; height: 32px; border-radius: 50%; box-shadow: 0 0 0 2.5px #0b0a0a, 0 0 0 3.5px #3a3736; }
 .wtv-tv.wtv-mode-pip .wtv-key-round .wtv-icon { width: 18px; height: 18px; }
 .wtv-tv.wtv-mode-pip .wtv-key-main { width: 36px; height: 36px; box-shadow: 0 0 0 2.5px #0b0a0a, 0 0 0 3.5px #3a3736; }
+
+/* ---- Tablets: the computer's TV, smaller ----
+   Between a phone and a laptop (641 to 1000px wide, and tall enough) the TV is the one on a computer:
+   the picture under the see-through bar, both logos on it and the search at its right, and the camera
+   along the picture's foot with the prints coming out of it, the narration above them. The picture shows
+   16:9 above the camera's body (the screen runs on under the body, as on a computer). The control room is
+   the chapter list below, and with it put away the TV sits in the middle of the screen. */
+@media (min-width: 641px) and (max-width: 1000px) and (min-height: 521px) {
+  /* The camera body over the picture's foot: 40px of waveform, .31 of an 84px print, and its padding. */
+  :root { --wtv-cam: 90px; --wtv-tab-inset: clamp(16px, 3.45vw, 55px); }
+  .wtv-theater { grid-template-rows: calc(min(56.25vw, 62dvh) + var(--wtv-cam)) minmax(0, 1fr); }
+  .wtv-guide-off.wtv-theater { grid-template-rows: calc(min(56.25vw, 62dvh) + var(--wtv-cam)) 0; }
+  .wtv-bar-opening, .wtv-bar-theater { padding: 0 var(--wtv-tab-inset); }
+  .wtv-tv.wtv-mode-theater .wtv-top { top: calc((76px - 38px) / 2); right: var(--wtv-tab-inset); }
+  .wtv-tv { --wtv-under: calc(var(--wtv-pad) + 40px); }
+  .wtv-tv-controls { position: absolute; padding: 0; }
+  .wtv-tv-controls::before { display: block; height: calc(var(--wtv-under) + var(--wtv-print-h) * .31 + var(--wtv-pad)); }
+  .wtv-transport { min-height: 0; }
+  .wtv-transport-left, .wtv-transport-right { height: calc(40px + var(--wtv-print-h) * .31); }
+  .wtv-key-main { width: 52px; height: 52px; }
+  .wtv-tv.wtv-mode-theater .wtv-prints { display: flex; }
+  .wtv-now-rule { display: block; }
+  button.wtv-now-ch .wtv-strip-chevron { display: grid; }
+  /* The show style, the article's name, the narration and the chapter line, as on a computer, a size down. */
+  .wtv-now-style { display: inline-flex; }
+  h1.wtv-now-title { display: block; font-size: clamp(40px, 8cqw, 72px); }
+  .wtv-now { bottom: calc(var(--wtv-under) + var(--wtv-print-h) + 30px); right: auto; max-width: min(78%, 600px); translate: none; }
+  .wtv-now.wtv-now-low { translate: 0 calc(var(--wtv-print-h) * .69 + 30px - 22px); }
+  /* The tuning card and the end card keep clear of the camera. */
+  .wtv-tv:not(.wtv-mode-pip) .wtv-overlay { box-sizing: border-box; padding: 76px var(--wtv-inset) var(--wtv-cam); }
+  .wtv-tv:not(.wtv-mode-pip) .wtv-overlay.wtv-ended { padding: 0; }
+}
+/* A narrower tablet: the prints get the volume fader's room (the device's own keys set the volume). */
+@media (min-width: 641px) and (max-width: 860px) and (min-height: 521px) {
+  .wtv-volume input { display: none; }
+}
+@media (min-width: 861px) and (max-width: 1000px) and (min-height: 521px) {
+  .wtv-volume input { display: block; }
+}
+/* A tablet or window held sideways, with the control room put away: the picture fills the screen as on a
+   computer. Squarer than 4:3, it keeps its 16:9 band in the middle, so the sides are not cut away. */
+@media (min-width: 641px) and (max-width: 1000px) and (min-height: 521px) and (min-aspect-ratio: 4 / 3) {
+  .wtv-guide-off.wtv-theater { grid-template-rows: 1fr 0; }
+}
+/* A small laptop: the title, the narration and the chapter line are scaled down less than on a big screen
+   (.7, above), so the narration stays as readable as on a tablet. */
+@media (min-width: 1001px) and (max-width: 1279px) {
+  .wtv-tv:not(.wtv-mode-pip) .wtv-now { scale: .85; }
+  .wtv-tv:not(.wtv-mode-pip) .wtv-captions { font-size: max(17px, min(1.5cqw, 2.4vh)); }
+}
+/* A phone held sideways: the picture fills the screen, so the camera is short (no prints fit above it), and
+   the TV is turned off by the camera's last key, as on every other screen, not from the bar. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .wtv-tv-controls::before { height: 64px; }
+  .wtv-transport { min-height: 0; }
+  .wtv-transport-left, .wtv-transport-right { height: 56px; }
+  .wtv-key-main { width: 44px; height: 44px; box-shadow: 0 0 0 3px #0b0a0a, 0 0 0 4px #3a3736; }
+  .wtv-key-round { width: 36px; height: 36px; box-shadow: 0 0 0 3px #0b0a0a, 0 0 0 4px #3a3736; }
+  .wtv-now, .wtv-now.wtv-now-low { bottom: 74px; }
+  .wtv-bar-opening .wtv-off, .wtv-bar-theater .wtv-off { display: none; }
+  .wtv-tv.wtv-mode-theater .wtv-key-close { display: grid; }
+  .wtv-menu { max-height: calc(100dvh - 90px); }
+  .wtv-bar-opening .wtv-bar-word, .wtv-bar-theater .wtv-bar-word { display: inline; font-size: 17px; }
+}

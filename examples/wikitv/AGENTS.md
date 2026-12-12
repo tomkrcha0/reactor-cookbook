@@ -104,6 +104,7 @@ Do these in order. Ask the user before step 6 (it deploys to their account).
 | The keys on the camera, and what is in its ☰ menu | the `.wtv-transport` block and `TvMenu` in `src/client/Episode.tsx`; "The camera's keys" in `src/client/client.css` |
 | The pictures on the chapter prints | `developStills()` and `printStill()` in `src/client/Episode.tsx`; `still()` in `src/worker/api.ts`; `stillPrompt()` in `src/shared/show.ts`; `STILL_MODEL` in `src/worker/llm.ts` |
 | How the next part plays straight on | `joinNext()` and `partOf()` in `src/client/Episode.tsx`. See "parts" in `docs/EPISODES.md`. |
+| How the TV fits a screen: 9:16 or 16:9, and the computer, tablet, phone and sideways layouts | `UPRIGHT` in `src/client/Episode.tsx`; "Tablets: the computer's TV, smaller" and the sideways-phone block at the end of `src/client/client.css` |
 | The welcome card on a first visit | `src/client/Intro.tsx`; its preview frame is `public/intro-preview.jpg` |
 | Which Wikipedia parts are kept or replaced | the `HTMLRewriter` handlers in `src/worker/wiki.ts` |
 | Usage analytics (PostHog): turn on, add events, or remove | `POSTHOG_KEY` secret; `track()` and the event list in `src/client/analytics.ts`; the `/ingest` proxy in `src/worker/analytics.ts` |
