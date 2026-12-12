@@ -164,8 +164,10 @@ function Episode(props: {
   const [guideOpen, setGuideOpen] = useState(false);
   // The control room shows the chapters, or behind its "i" key the script, the log and the credits.
   const [guideAbout, setGuideAbout] = useState(false);
-  const [stripOpen, setStripOpen] = useState(true);
-  // Upright on a phone or tablet, a tap on the picture puts the prints away: said once, the first time they come up.
+  // The chapter prints start put away, so the picture has the screen: the chapter line's chevron, the
+  // menu, or (upright on a phone or tablet) a tap on the picture brings them up.
+  const [stripOpen, setStripOpen] = useState(false);
+  // Upright on a phone or tablet, a tap on the picture shows the prints and puts them away: said once, as the episode starts.
   const [tapHint, setTapHint] = useState(false);
   // A phone or tablet held upright asks the model for a 9:16 picture, which fills its screen (UPRIGHT). The
   // picture's shape is fixed before the first clip is queued, so turning the device later does not change it.
@@ -1390,7 +1392,7 @@ function Episode(props: {
                 </div>
               </div>
             )}
-            {tapHint && <div className="wtv-tap-hint" aria-live="polite">Tap the picture to put the prints away</div>}
+            {tapHint && <div className="wtv-tap-hint" aria-live="polite">{stripOpen ? "Tap the picture to put the chapters away" : "Tap the picture to see the chapters"}</div>}
             {live && soundBlocked && (
               <button type="button" className="wtv-unmute" onClick={toggleSound}>🔊 Tap for sound</button>
             )}
@@ -1451,6 +1453,7 @@ function Episode(props: {
                     act: () => props.onMode(mode === "pip" ? "theater" : "pip", lastScroll.current),
                   },
                   { icon: "next", label: skipping ? "Skipping…" : "Skip to the next chapter", disabled: !live || readyCount === 0 || skipping, act: skip },
+                  { icon: "prints", label: "Chapter prints", on: stripOpen, act: () => setStripOpen((o) => !o) },
                   { icon: "captions", label: "Captions", on: captions, act: () => setCaptions((c) => !c) },
                   { icon: guideOpen ? "panelClose" : "panelOpen", label: "Control room", hint: "every prompt, the script, the log", on: guideOpen, act: () => setGuideOpen((o) => !o) },
                   { icon: "download", label: "Download the episode", hint: canSave ? undefined : "ready when it ends", disabled: !canSave || saving, act: () => void download() },

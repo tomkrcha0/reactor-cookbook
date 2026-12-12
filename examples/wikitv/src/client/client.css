@@ -1590,7 +1590,10 @@ ol.wtv-chapters { background: linear-gradient(rgba(182,200,220,.3), rgba(182,200
   /* The show style, the article's name, the narration and the chapter line, as on a computer, a size down. */
   .wtv-now-style { display: inline-flex; }
   h1.wtv-now-title { display: block; font-size: clamp(40px, 8cqw, 72px); }
-  .wtv-now { bottom: calc(var(--wtv-under) + var(--wtv-print-h) + 30px); right: auto; max-width: min(78%, 600px); translate: none; }
+  .wtv-now, .wtv-now.wtv-now-low { bottom: calc(var(--wtv-under) + var(--wtv-print-h) + 30px); right: auto; max-width: min(78%, 600px); }
+  .wtv-now { translate: none; }
+  /* The one-time hint, under the bar that lies over the picture here. */
+  .wtv-tap-hint { top: 88px; }
   .wtv-now.wtv-now-low { translate: 0 calc(var(--wtv-print-h) * .69 + 30px - 22px); }
   /* The tuning card and the end card keep clear of the camera. */
   .wtv-tv:not(.wtv-mode-pip) .wtv-overlay { box-sizing: border-box; padding: 76px var(--wtv-inset) var(--wtv-cam); }
@@ -1627,4 +1630,15 @@ ol.wtv-chapters { background: linear-gradient(rgba(182,200,220,.3), rgba(182,200
   .wtv-tv.wtv-mode-theater .wtv-key-close { display: grid; }
   .wtv-menu { max-height: calc(100dvh - 90px); }
   .wtv-bar-opening .wtv-bar-word, .wtv-bar-theater .wtv-bar-word { display: inline; font-size: 17px; }
+}
+
+/* The prints put away (as the episode starts): on a computer or a tablet the camera is only as tall as its
+   keys and the waveform, and the title and narration drop to sit just over it. */
+@media (min-width: 641px) and (min-height: 521px) {
+  .wtv-tv:not(.wtv-mode-pip) .wtv-strip-off.wtv-tv-controls::before { height: calc(var(--wtv-under) + 24px + var(--wtv-pad)); }
+  .wtv-tv:not(.wtv-mode-pip) .wtv-strip-off .wtv-transport-left, .wtv-tv:not(.wtv-mode-pip) .wtv-strip-off .wtv-transport-right { height: 64px; }
+  .wtv-now.wtv-now-low { translate: 0 calc(var(--wtv-print-h) + clamp(46px, 5.6cqw, 88px) - clamp(20px, 2.2cqw, 34px) - 24px); }
+}
+@media (min-width: 641px) and (max-width: 1000px) and (min-height: 521px) {
+  .wtv-now.wtv-now-low { translate: 0 calc(var(--wtv-print-h) + 30px - 22px - 24px); }
 }
