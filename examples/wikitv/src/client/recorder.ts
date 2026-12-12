@@ -21,7 +21,7 @@ import { MARK_H, MARK_LINES, MARK_W } from "../shared/mark";
 const TYPES = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
 
 const SCREEN = "#030F1B";
-const FACE = '"Geist Variable", ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif';
+const FACE = '"Linux Libertine", Georgia, Times, serif';
 
 // Chrome and Edge can read a video track frame by frame on the page. Unlike
 // frame callbacks, that keeps going at full rate in a background tab.
@@ -187,10 +187,10 @@ function drawBug(frameHeight: number): HTMLCanvasElement {
 
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d")!;
-  const nameFont = `700 ${nameSize}px ${FACE}`;
-  const siteFont = `500 ${siteSize}px ${FACE}`;
+  const nameFont = `400 ${nameSize}px ${FACE}`;
+  const siteFont = `400 ${siteSize}px ${FACE}`;
   ctx.font = nameFont;
-  if ("letterSpacing" in ctx) ctx.letterSpacing = `${-0.04 * nameSize}px`;
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
   const nameW = ctx.measureText(APP.station).width;
   ctx.font = siteFont;
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
@@ -226,7 +226,7 @@ function drawBug(frameHeight: number): HTMLCanvasElement {
   ctx.textAlign = "left";
   ctx.fillStyle = "#FAFCFF";
   ctx.font = nameFont;
-  if ("letterSpacing" in ctx) ctx.letterSpacing = `${-0.04 * nameSize}px`;
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
   ctx.fillText(APP.station, x, baseline);
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
   ctx.fillStyle = "rgba(250,252,255,.75)";

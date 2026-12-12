@@ -475,9 +475,9 @@ recording is held, only once the picture has stopped.
 
 The TV shows the show style twice: as a tag over the title on the picture,
 and as a picker. On a wide screen
-the picker is the one from the article's bar, in the row at the top of the
-picture; on every screen it is also in the menu behind the ☰ key at the right
-of the camera. Picking another
+the picker is the one from the article's bar, in the bar above the picture;
+on every screen it is also in the menu behind the ☰ key at the right of the
+player's panel. Picking another
 one starts the episode over in that style: `changeVibe()` in `App.tsx` calls
 `restart()`, which gives the TV a new episode, with a new plan and a new video
 session, the same way a part that is skipped to starts. The TV goes back to its tuning

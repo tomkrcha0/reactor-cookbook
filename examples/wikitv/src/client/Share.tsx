@@ -74,7 +74,7 @@ export function ShareLink(props: {
       {/* Shown without "https://", so the article's name fits; the key copies the whole link. */}
       <input ref={field} readOnly value={props.url.replace(/^https?:\/\//, "")} aria-label="Link to this episode" onFocus={(e) => e.currentTarget.select()} />
       <button type="button" className="wtv-btn" onClick={() => void (sheet ? share() : copy())} disabled={busy}>
-        {copied ? "✓ Copied" : sheet ? "📤 Share" : "🔗 Copy link"}
+        {copied ? "✓ Copied" : sheet ? "Share" : "Copy link"}
       </button>
       <span className="wtv-sr" role="status">{copied ? "Link copied" : ""}</span>
     </div>

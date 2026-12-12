@@ -228,16 +228,16 @@ function headTags(dev: boolean): string {
 <meta name="twitter:card" content="summary_large_image">
 <style>
   #wtv-page{padding-top:var(--wtv-bar-h,48px)}
-  body.wtv-direct{background:#140f10}
+  body.wtv-direct{background:#fff}
   .wtv-direct #wtv-page{visibility:hidden}
-  #wtv-bar-placeholder{position:fixed;top:0;left:0;right:0;height:var(--wtv-bar-h,48px);background:#171412;z-index:60}
-  .wtv-wiki-logo{display:inline-flex;align-items:center;gap:12px;color:#1f1a19}
-  .wtv-wiki-logo .wtv-mark{display:block;flex:none;width:auto;height:26px;opacity:.6}
+  #wtv-bar-placeholder{position:fixed;top:0;left:0;right:0;height:var(--wtv-bar-h,48px);background:#f8f9fa;box-shadow:inset 0 -1px 0 #c8ccd1;z-index:60}
+  .wtv-wiki-logo{display:inline-flex;align-items:center;gap:10px;color:#202122}
+  .wtv-wiki-logo .wtv-mark{display:block;flex:none;width:auto;height:24px}
   .wtv-wiki-logo-mobile{gap:8px}
-  .wtv-wiki-logo-mobile .wtv-mark{height:18px}
+  .wtv-wiki-logo-mobile .wtv-mark{height:15px}
   .wtv-wiki-logo-text{display:flex;flex-direction:column;line-height:1.1}
-  .wtv-wiki-logo-word{font:700 22px/1.05 system-ui,sans-serif;letter-spacing:-.04em}
-  .wtv-wiki-logo-tag{font:600 15px/1.2 system-ui,sans-serif;color:#8a5a3c}
+  .wtv-wiki-logo-word{font:400 23px/1.05 "Linux Libertine","Georgia","Times",serif;color:#000}
+  .wtv-wiki-logo-tag{font:400 12.5px/1.3 "Linux Libertine","Georgia","Times",serif;color:#54595d}
 </style>
 <script type="module" src="${client}"></script>`;
 }

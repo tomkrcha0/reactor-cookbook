@@ -1,10 +1,10 @@
 // The broadcast's on-screen pieces that follow the clock: the narration line,
-// the chapters as a row of instant prints that develop as they air, and
+// the chapters as a row of thumbnails that fill in as they air, and
 // the running time. A live episode can't be paused or
 // scrubbed, so "program time" is the time the episode would have played to if
 // every chapter ran its full clip: chapter n starts at n × clip length.
 
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { clipSeconds } from "../shared/show";
 
 
@@ -59,7 +59,7 @@ export function ProgramTime({ clock, total }: { clock: Clock | null; total: numb
 
 /**
  * The narration line, followed word by word: what has been said in white, what is
- * being said in gold, what is still to come dimmed. There are no word timings from
+ * being said in bold, what is still to come dimmed. There are no word timings from
  * the model, so the words are spread across the clip, as the planner writes lines
  * to fill it.
  */
@@ -90,28 +90,16 @@ const STRIP_LABEL: Partial<Record<StripState, string>> = {
   failed: "lost reel",
 };
 
-/** A string's hash, as a seed: the same chapter always lies at the same angle. */
-function seed(text: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
-
-function random(s: number) {
-  let x = s || 1;
-  return () => ((x = Math.imul(x ^ (x >>> 15), 2246822507) ^ Math.imul(x ^ (x >>> 13), 3266489909)) >>> 0) / 4294967296;
-}
-
 /**
- * The chapters as instant prints, laid along the top of the camera: each
- * chapter's still with its start time printed in the corner and its name
- * written under it by hand, the one on air set straight. A print's picture
- * develops from left to right as its chapter airs, so the row shows how far
- * the episode has come. A chapter with no
- * picture yet is a handwritten sticky note instead of a print.
+ * The chapters as a gallery of thumbnails in the player's panel, as Wikipedia
+ * frames a picture: each chapter's still with its start time in the corner and
+ * its name in the caption, the one on air outlined in blue. A thumbnail's
+ * picture fills in with colour from left to right as its chapter airs, so the
+ * row shows how far the episode has come. A chapter with no picture yet shows
+ * the start of what it will say instead, as a page preview does for an article
+ * with no image. (The classes keep the name "print" from an earlier design.)
  */
 export function FilmStrip({
-  id,
   titles,
   notes,
   states,
@@ -122,9 +110,8 @@ export function FilmStrip({
 }: {
   /** The article's next part, when it has one: a last note that skips to it. */
   next?: { part: number; teaser: string; go: () => void } | null;
-  id: string;
   titles: string[];
-  /** What each chapter will say, written on its sticky note until it has a picture. */
+  /** What each chapter will say, shown in its thumbnail until it has a picture. */
   notes: (string | undefined)[];
   states: StripState[];
   stills: (string | null)[];
@@ -152,7 +139,6 @@ export function FilmStrip({
         return (
           <Print
             key={i}
-            id={`${id}:${i}`}
             index={i}
             title={title}
             note={notes[i]}
@@ -166,15 +152,12 @@ export function FilmStrip({
         );
       })}
       {next && (
-        <li className="wtv-print-slot wtv-reel-next" style={{ "--wtv-tilt": "2.2deg" } as React.CSSProperties}>
+        <li className="wtv-print-slot wtv-reel-next">
           <button type="button" className="wtv-print wtv-note" onClick={next.go} title={`Skip to part ${next.part}: ${next.teaser}`}>
-            <span className="wtv-note-tape" aria-hidden="true" />
-            <span className="wtv-note-top">
-              <span className="wtv-print-n">▶</span>
-              <span className="wtv-note-stamp">NEXT</span>
+            <span className="wtv-print-exposure" aria-hidden="true">
+              <span className="wtv-note-text">{next.teaser}</span>
             </span>
-            <span className="wtv-print-title">Part {next.part}</span>
-            <span className="wtv-note-text">{next.teaser}</span>
+            <span className="wtv-print-title">Part {next.part} →</span>
           </button>
         </li>
       )}
@@ -183,11 +166,10 @@ export function FilmStrip({
 }
 
 /**
- * One print (or sticky note). The strip ticks four times a second, but only
- * the print on air changes between ticks: memo() leaves the others alone.
+ * One thumbnail. The strip ticks four times a second, but only the one on air
+ * changes between ticks: memo() leaves the others alone.
  */
 const Print = memo(function Print({
-  id,
   index,
   title,
   note,
@@ -198,7 +180,6 @@ const Print = memo(function Print({
   head,
   onOpen,
 }: {
-  id: string;
   index: number;
   title: string;
   note: string | undefined;
@@ -212,32 +193,24 @@ const Print = memo(function Print({
   head: boolean;
   onOpen: (index: number) => void;
 }) {
-  const tilt = useMemo(() => (random(seed(id))() - 0.5) * 5.2, [id]);
   const label = STRIP_LABEL[state];
   return (
-    <li className={`wtv-print-slot wtv-reel-${state}`} style={{ "--wtv-tilt": `${tilt.toFixed(2)}deg` } as React.CSSProperties}>
-      {still ? (
-        <button type="button" className="wtv-print" onClick={() => onOpen(index)} title={`${title}: show the prompt this clip was filmed from`}>
-          <span className="wtv-print-exposure" aria-hidden="true">
-            {/* It develops as it loads: faded in once, never swapped (see printStill in Episode.tsx). */}
+    <li className={`wtv-print-slot wtv-reel-${state}`}>
+      <button type="button" className={`wtv-print${still ? "" : " wtv-note"}`} onClick={() => onOpen(index)} title={`${title}: show the prompt this clip was filmed from`}>
+        <span className="wtv-print-exposure" aria-hidden="true">
+          {still ? (
+            // It fills in as it loads: faded in once, never swapped (see printStill in Episode.tsx).
             <img src={still} alt="" onLoad={(e) => e.currentTarget.classList.add("wtv-developed")} />
-            {/* What has not aired yet lies under a veil, moved off to the right with a transform as the chapter airs: no layout as it travels. */}
-            {played < 1 && <i className={`wtv-print-veil${head ? " wtv-print-head" : ""}`} style={{ transform: `translateX(${(played * 100).toFixed(2)}%)` }} />}
-            <span className="wtv-print-stamp">{label ?? timecode(start)}</span>
-          </span>
-          <span className="wtv-print-title">{title}</span>
-        </button>
-      ) : (
-        // No picture yet: the chapter is a sticky note, its name and what it will say written by hand.
-        <button type="button" className="wtv-print wtv-note" onClick={() => onOpen(index)} title={`${title}: show the prompt this clip was filmed from`}>
-          <span className="wtv-note-tape" aria-hidden="true" />
-          <span className="wtv-note-top">
-            <span className="wtv-note-stamp">{label ?? timecode(start)}</span>
-          </span>
-          <span className="wtv-print-title">{title}</span>
-          {note ? <span className="wtv-note-text">{note}</span> : null}
-        </button>
-      )}
+          ) : (
+            // No picture yet: the start of what the chapter will say.
+            <span className="wtv-note-text">{note}</span>
+          )}
+          {/* What has not aired yet lies under a veil, moved off to the right with a transform as the chapter airs: no layout as it travels. */}
+          {played < 1 && <i className={`wtv-print-veil${head ? " wtv-print-head" : ""}`} style={{ transform: `translateX(${(played * 100).toFixed(2)}%)` }} />}
+          <span className="wtv-print-stamp">{label ?? timecode(start)}</span>
+        </span>
+        <span className="wtv-print-title">{title}</span>
+      </button>
     </li>
   );
 });

@@ -63,11 +63,11 @@ function tokenSource() {
 }
 
 const READING_LINES = (title: string) => [
-  `📖 Reading “${title}”`,
-  "🖍️ Highlighting the good bits",
-  "📸 Picking out the photos",
-  "🎬 Pitching the episode",
-  "📡 Warming up the GPUs",
+  `Reading “${title}”`,
+  "Highlighting the good bits",
+  "Picking out the photos",
+  "Pitching the episode",
+  "Warming up the GPUs",
 ];
 
 const VIBE_KEY = "wtv_vibe";
@@ -413,7 +413,7 @@ export function App({ page }: { page: PageData }) {
 
         <div className="wtv-bar-middle">
           {live && ended ? (
-            <div className="wtv-bar-status">📺 That&apos;s all, folks</div>
+            <div className="wtv-bar-status">That&apos;s all, folks</div>
           ) : live && onAir ? (
             <div className="wtv-bar-onair">
               <span className="wtv-rec" /> <b className="wtv-long">LIVE</b>
@@ -422,7 +422,7 @@ export function App({ page }: { page: PageData }) {
             </div>
           ) : busy || (live && !onAir) ? (
             <div className="wtv-bar-status" key={line}>
-              <span className="wtv-spinner" /> {live ? "📡 Tuning in…" : READING_LINES(page.title)[line]}
+              <span className="wtv-spinner" /> {live ? "Tuning in…" : READING_LINES(page.title)[line]}
             </div>
           ) : toast ? (
             <div className="wtv-bar-toast" role="alert">{toast}</div>

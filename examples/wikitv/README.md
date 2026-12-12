@@ -22,17 +22,25 @@ and the later chapters are filmed while the earlier ones play.
   other languages (`?lang=fr`) stay in the app, and an article in another
   language gets an episode spoken in that language. Phones get Wikipedia's mobile
   layout.
+- **It looks like Wikipedia made it.** Everything the app adds is drawn in
+  Codex, Wikimedia's design system: white and light grey panels with grey
+  borders, headings in Wikipedia's serif with a rule under them, links and the
+  main action in Wikipedia's blue, and no web fonts. The home page is laid out
+  like Wikipedia's Main Page, and on the TV the article's name sits over the
+  picture the way Wikipedia heads an article: "From Wikipedia, the free
+  encyclopedia".
 - **Press Watch.** While the episode is planned, the page turns into an old TV
   tuning in a weak channel: light snow and wavering rows that clear as the
   tuner homes in, until it locks on. Then the page shrinks into a TV and the episode
-  starts. The chapters are a row of instant prints that comes out of the camera
-  along the bottom, one per chapter, each with a picture from the article or one
-  drawn for it once the episode is on air (nothing waits for those). They are
-  one size, and each print's picture develops from left to right as its chapter
-  airs, so the row shows how far the episode has come. Upright on a phone or
-  tablet, a tap on the picture puts the prints away and a second tap brings them
-  back. Pause and the
-  volume sit at the camera's left; the ☰ key at its right has the rest: read
+  starts. Under the picture is the player's white panel, and in it the
+  chapters are a row of thumbnails framed as Wikipedia frames a picture, one per
+  chapter, each with a picture from the article or one drawn for it once the
+  episode is on air (nothing waits for those; until then a chapter shows the
+  start of what it will say). Each thumbnail fills in with colour from left to
+  right as its chapter airs, so the row shows how far the episode has come.
+  Upright on a phone or tablet, a tap on the picture puts the thumbnails away and
+  a second tap brings them back. Pause and the volume sit at the panel's left;
+  the ☰ key at its right has the rest: read
   along, skip, captions, the control room, download, full screen, the show style
   and the language. Open a chapter to read the exact prompt its clip was filmed
   from in the control room. The control room starts closed; its "i" key swaps
@@ -43,9 +51,8 @@ and the later chapters are filmed while the earlier ones play.
 - **Every screen.** The picture takes the screen's shape. A phone or tablet
   held upright asks the model for a 9:16 picture (`setCanvas`) that fills the
   screen; a computer, or a tablet or phone held sideways, gets 16:9 edge to
-  edge. On a computer or a tablet the camera runs along the picture's foot with
-  the prints coming out of it; on a phone the prints are a row of their own
-  above the keys. Upright, a tap on the picture opens them or makes them small
+  edge. On a computer or a tablet the thumbnails sit between the panel's keys;
+  on a phone they are a row of their own above the keys. Upright, a tap on the picture opens them or makes them small
   again (the TV says so once).
 - **Read along.** The TV moves to a corner and the page follows the section on
   air.
@@ -54,11 +61,11 @@ and the later chapters are filmed while the earlier ones play.
 - **Download it.** When the episode ends, ⬇ saves it as a video file with a
   small WikiTV mark in the corner. The browser records it while it plays, so
   it is ready at once; nothing is uploaded.
-- **What to watch next.** The end card lays out five prints, picked at random
+- **What to watch next.** The end card lays out five thumbnails, picked at random
   from a list of about 140 curious and funny topics. Each starts that article's episode.
 - **Share it.** The end card shows the link to the episode: whoever opens it
-  gets the article filmed again for them. On a computer, 🔗 Copy link copies it.
-  On a phone or tablet, 📤 Share opens the device's own share sheet (Messages,
+  gets the article filmed again for them. On a computer, Copy link copies it.
+  On a phone or tablet, Share opens the device's own share sheet (Messages,
   Instagram, TikTok, WhatsApp…), with the video attached where the browser can
   share files. Nothing is uploaded.
 - **Show styles.** Nature documentary, breaking news, 3am infomercial, kids' TV,
@@ -232,19 +239,19 @@ the prompts, the timings, and how to use another source than Wikipedia.
 | `src/shared/schemas.ts` | The formats the language models answer in (zod). Only the Worker imports it. |
 | `src/worker/index.ts` | The Worker's routes. |
 | `src/worker/wiki.ts` | The Wikipedia proxy. |
-| `src/worker/home.ts` | The home page: ten articles from `src/shared/topics.ts`, other ones on every visit. |
+| `src/worker/home.ts` | The home page, laid out like Wikipedia's Main Page: a featured episode and ten more from `src/shared/topics.ts`, other ones on every visit. |
 | `src/worker/api.ts` | The token, plan, director, picture and face routes. |
 | `src/worker/article.ts` | Fetches an article's text and pictures for the planner. |
 | `src/worker/llm.ts` | Chooses the language model. |
 | `src/worker/analytics.ts` | Optional PostHog analytics: the browser's settings and the `/ingest` proxy. |
 | `src/client/App.tsx` | The bar and the Watch flow. It is the script every Wikipedia page loads. |
 | `src/client/Episode.tsx` | The episode: the clip queue, the TV and the control room. Loaded on its own, with the Pika H3 Flex SDK, shortly after the page. |
-| `src/client/Player.tsx` | The chapter prints, the narration followed word by word, and the programme clock. |
+| `src/client/Player.tsx` | The chapters' thumbnails, the narration followed word by word, and the programme clock. |
 | `src/client/icons.tsx` | The symbols on the player's keys. |
 | `src/client/host.ts` | Catches the host's face from the video, to keep it the same. |
 | `src/client/recorder.ts` | Records the episode with the WikiTV mark on it, for Download. |
 | `src/client/timeshift.ts` | Pause: the model has no pause, so the rest of the clip on air is recorded while the viewer is paused, and Play shows it from where the picture stopped. |
-| `src/client/Topics.tsx` | The end card's prints: five topics from `src/shared/topics.ts`, offered as what to watch next. |
+| `src/client/Topics.tsx` | The end card's gallery: five topics from `src/shared/topics.ts`, offered as what to watch next. |
 | `src/client/Share.tsx` | The end card's link to the episode, with Copy link on a computer and the device's share sheet on a phone. |
 | `src/client/signoff.ts` | Tells when the last clip has really finished playing, so the end card doesn't cut it off. |
 | `src/client/transitions.ts` | The page-to-TV animations and the on-air highlight. |

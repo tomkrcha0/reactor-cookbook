@@ -29,8 +29,10 @@ let plan = null;
 await check("root is the home page, with its line-up", async () => {
   const res = await fetch(`${base}/`, { redirect: "manual" });
   expect(res.status === 200, `expected 200, got ${res.status}`);
-  const prints = ((await res.text()).match(/class="wtv-print"/g) ?? []).length;
-  expect(prints === 10, `expected 10 prints in the line-up, got ${prints}`);
+  const html = await res.text();
+  expect(html.includes('class="wtv-home-featured-img"'), "no featured episode");
+  const thumbs = (html.match(/class="wtv-home-thumb"/g) ?? []).length;
+  expect(thumbs === 10, `expected 10 articles in the gallery, got ${thumbs}`);
 });
 
 await check("article page is proxied with the client injected", async () => {

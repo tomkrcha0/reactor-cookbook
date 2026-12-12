@@ -3,23 +3,19 @@ import type { PageData } from "../shared/show";
 import { App } from "./App";
 import { startAnalytics } from "./analytics";
 import css from "./client.css?inline";
-import geist from "@fontsource-variable/geist/index.css?inline";
-import geistMono from "@fontsource-variable/geist-mono/index.css?inline";
-import newsreader from "@fontsource-variable/newsreader/index.css?inline";
-import caveat from "@fontsource-variable/caveat/index.css?inline";
 
-const font = geist + geistMono + newsreader + caveat;
-
+// No web fonts: like Wikipedia, the app sets its type in the reader's own system faces
+// (Georgia for headings, the system sans for everything else; see client.css).
 const style = document.createElement("style");
 style.id = "wtv-style";
-style.textContent = font + css;
+style.textContent = css;
 document.head.append(style);
 
 // In `npm run dev`, a style edit swaps in place instead of reloading the page,
 // so an episode on screen keeps playing.
 if (import.meta.hot) {
   import.meta.hot.accept("./client.css?inline", (mod) => {
-    if (mod) style.textContent = font + (mod.default as string);
+    if (mod) style.textContent = mod.default as string;
   });
 }
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { Vibe } from "../shared/show";
 import { TOPICS } from "../shared/topics";
 
-/** How many prints the end card shows, and how many topics are asked about to fill them. */
+/** How many thumbnails the end card shows, and how many topics are asked about to fill them. */
 const SHOWN = 5;
 const ASKED = 9;
 
@@ -35,7 +35,7 @@ async function pickTopics(lang: string, vibe: Vibe, except: string): Promise<Top
     .slice(0, SHOWN);
 }
 
-/** The end card's prints: what to watch next. Nothing is shown until the pictures' addresses arrive, or if they never do. */
+/** The end card's gallery: what to watch next. Nothing is shown until the pictures' addresses arrive, or if they never do. */
 export function Topics({ lang, vibe, except }: { lang: string; vibe: Vibe; except: string }) {
   const [topics, setTopics] = useState<Topic[]>([]);
   useEffect(() => {
@@ -47,15 +47,18 @@ export function Topics({ lang, vibe, except }: { lang: string; vibe: Vibe; excep
   }, [lang, vibe, except]);
   if (!topics.length) return null;
   return (
-    <div className="wtv-topics">
-      {topics.map((t, i) => (
-        <a key={t.href} className="wtv-print" href={t.href} title={`Watch ${t.title}`} style={{ "--wtv-tilt": `${(((i * 5) % 7) - 3) * 0.9}deg` } as React.CSSProperties}>
-          <span className="wtv-print-exposure" aria-hidden="true">
-            <img src={t.picture} alt="" />
-          </span>
-          <span className="wtv-print-title">{t.title}</span>
-        </a>
-      ))}
-    </div>
+    <section className="wtv-topics-box" aria-labelledby="wtv-topics-title">
+      <h3 id="wtv-topics-title">What to watch next</h3>
+      <div className="wtv-topics">
+        {topics.map((t) => (
+          <a key={t.href} className="wtv-print" href={t.href} title={`Watch ${t.title}`}>
+            <span className="wtv-print-exposure" aria-hidden="true">
+              <img src={t.picture} alt="" />
+            </span>
+            <span className="wtv-print-title">{t.title}</span>
+          </a>
+        ))}
+      </div>
+    </section>
   );
 }

@@ -678,7 +678,7 @@ function Episode(props: {
    * (/api/still, about 1.5 s each). Nothing waits for them. They start only once the first picture is on
    * air, and STILLS_AT_ONCE at a time in chapter order, so they never hold up a clip's director, script or
    * picture upload (over HTTP/1.1 a page has six connections to its own site). Until its picture comes, a
-   * print is a sticky note; a picture that can't be drawn leaves it one.
+   * thumbnail shows the chapter's text; a picture that can't be drawn leaves it that way.
    */
   async function developStills(chapters: PlannedChapter[]) {
     const todo = chapters.filter((c) => !c.pictureSrc && c.beat && !stillsAsked.current.has(c.beat));
@@ -1318,6 +1318,7 @@ function Episode(props: {
                     <span aria-hidden="true">{serious ? "🎞️" : airStyle.emoji}</span> {serious ? "Played straight" : airStyle.label}
                   </div>
                   <h1 className="wtv-now-title">{page.title}</h1>
+                  <div className="wtv-now-from">From Wikipedia, the free encyclopedia</div>
                   {captions && <Narration key={`cc-${onAir}`} line={chapter.line} clock={clock} />}
                   {/* Under the title and the narration, so it stays put while the lines above it change length. */}
                   <div className="wtv-now-kicker" key={`k-${onAir}`}>
@@ -1339,6 +1340,7 @@ function Episode(props: {
                 <div className="wtv-tuning">
                   <div className="wtv-tuning-title">Now tuning to{page.part > 1 ? ` part ${page.part}` : ""}</div>
                   <div className="wtv-tuning-article">{page.title}</div>
+                  <div className="wtv-progress" role="progressbar" aria-label="Tuning in"><i /></div>
                   <ul className="wtv-steps">
                     {steps.map((s, i) => (
                       <li key={i} className={s.done ? "done" : "doing"}>
@@ -1355,17 +1357,17 @@ function Episode(props: {
                 {/* The signal ends the way it began: in snow, which settles to a faint hiss under the card. */}
                 <Static />
                 <div className="wtv-end-card">
-                  <button type="button" className="wtv-btn wtv-btn-primary wtv-end-back" onClick={() => void close()}>← Back to the article</button>
                   <div className="wtv-end-kicker">That&apos;s all, folks</div>
                   <div className="wtv-end-title">{plan?.show}</div>
                   <p>{page.part > 1 ? (lastPart > page.part ? `Parts ${page.part} to ${lastPart} of an episode` : `Part ${page.part} of an episode`) : "An episode"} about <b>{page.title}</b>, from its Wikipedia article.</p>
                   <div className="wtv-end-actions">
-                    <ShareLink url={watchUrl(page, vibe)} video={shareVideo ? episodeFile : null} />
+                    <button type="button" className="wtv-btn wtv-btn-primary wtv-end-back" onClick={() => void close()}>← Back to the article</button>
                     {/* Where Share hands over the video, the share sheet is also how it is saved. */}
                     {canSave && !shareVideo && (
-                      <button type="button" className="wtv-btn" onClick={() => void download()} disabled={saving}>⬇ Download</button>
+                      <button type="button" className="wtv-btn" onClick={() => void download()} disabled={saving}>Download</button>
                     )}
-                    <a className="wtv-btn" href={`/wiki/Special:Random?watch=tv&vibe=${vibe}`}>🎲 Random article</a>
+                    <a className="wtv-btn" href={`/wiki/Special:Random?watch=tv&vibe=${vibe}`}>Random article</a>
+                    <ShareLink url={watchUrl(page, vibe)} video={shareVideo ? episodeFile : null} />
                   </div>
                   <Topics lang={page.lang} vibe={vibe} except={page.title} />
                   <div className="wtv-end-credit">
@@ -1385,7 +1387,7 @@ function Episode(props: {
                   <div className="wtv-end-actions">
                     <button type="button" className="wtv-btn wtv-btn-primary" onClick={() => void close()}>← Back to the article</button>
                     {canSave && (
-                      <button type="button" className="wtv-btn" onClick={() => void download()} disabled={saving}>⬇ Download what aired</button>
+                      <button type="button" className="wtv-btn" onClick={() => void download()} disabled={saving}>Download what aired</button>
                     )}
                   </div>
                 </div>
@@ -1396,20 +1398,21 @@ function Episode(props: {
               <button type="button" className="wtv-unmute" onClick={toggleSound}>🔊 Tap for sound</button>
             )}
           </div>
-          <div className="wtv-top">
-            {/* The same picker as on the article's bar. On a narrower screen it is the switch beside the volume. */}
-            <label className="wtv-vibe" title={styleTitle}>
-              <span className="wtv-sr">Show style</span>
-              {stylePicker}
-            </label>
-            {props.languagePicker}
-            <form className="wtv-search" action="/w/index.php" method="get" role="search">
-              <Icon name="search" size={19} />
-              <input ref={searchRef} name="search" type="search" placeholder="Search Wiki" aria-label="Search Wikipedia" autoComplete="off" />
-              {page.lang !== "en" && <input type="hidden" name="lang" value={page.lang} />}
-              <kbd className="wtv-kbd" aria-hidden="true">⌘K</kbd>
-            </form>
-          </div>
+        </div>
+        {/* The show style, the language and search, in the bar above the picture (the TV stands over the bar
+            in the theater so this row can reach up into it). On a narrower screen only the search stays. */}
+        <div className="wtv-top">
+          <label className="wtv-vibe" title={styleTitle}>
+            <span className="wtv-sr">Show style</span>
+            {stylePicker}
+          </label>
+          {props.languagePicker}
+          <form className="wtv-search" action="/w/index.php" method="get" role="search">
+            <Icon name="search" size={18} />
+            <input ref={searchRef} name="search" type="search" placeholder="Search Wikipedia" aria-label="Search Wikipedia" autoComplete="off" />
+            {page.lang !== "en" && <input type="hidden" name="lang" value={page.lang} />}
+            <kbd className="wtv-kbd" aria-hidden="true">⌘K</kbd>
+          </form>
         </div>
         {/* The camera body: the keys a viewer needs (pause and the volume) on its left, the chapter prints
             coming out of it, and everything else behind the menu key on its right. */}
@@ -1430,7 +1433,6 @@ function Episode(props: {
             </div>
             {plan && live && (
               <FilmStrip
-                id={page.slug}
                 titles={plan.chapters.map((c) => c.title)}
                 notes={plan.chapters.map((c) => c.line)}
                 states={states}
@@ -1624,13 +1626,13 @@ function Volume({ audio, muted, blocked, disabled, onMuted, onToggle }: { audio:
 }
 
 const STATE_LABEL: Record<ChapterState, string> = {
-  waiting: "up next",
-  writing: "✍️ scripting",
-  building: "🎬 filming",
-  ready: "✅ in the can",
-  onair: "on air",
-  aired: "aired",
-  failed: "😵 lost reel",
+  waiting: "Up next",
+  writing: "Scripting",
+  building: "Filming",
+  ready: "Ready",
+  onair: "On air",
+  aired: "Aired",
+  failed: "Lost reel",
 };
 
 /** Music for the plain prompt: none where the plan leaves the scene to its own sounds. */
