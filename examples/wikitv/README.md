@@ -127,8 +127,8 @@ npx wrangler login               # once; local runs use your account's AI
 npm run dev
 ```
 
-Open <http://localhost:5173>. The app starts on its home page: today's line-up
-of ten articles, each a print that starts its episode, and a search for any
+Open <http://localhost:5173>. The app starts on its home page: a line-up
+of ten articles that changes on every refresh, each a print that starts its episode, and a search for any
 other. On an article, press **Watch this article**.
 
 `npm run dev` runs the Worker in workerd, Cloudflare's runtime, so it behaves
@@ -231,7 +231,7 @@ the prompts, the timings, and how to use another source than Wikipedia.
 | `src/shared/schemas.ts` | The formats the language models answer in (zod). Only the Worker imports it. |
 | `src/worker/index.ts` | The Worker's routes. |
 | `src/worker/wiki.ts` | The Wikipedia proxy. |
-| `src/worker/home.ts` | The home page: ten articles from `src/shared/topics.ts`, other ones each day. |
+| `src/worker/home.ts` | The home page: ten articles from `src/shared/topics.ts`, other ones on every visit. |
 | `src/worker/api.ts` | The token, plan, director, picture and face routes. |
 | `src/worker/article.ts` | Fetches an article's text and pictures for the planner. |
 | `src/worker/llm.ts` | Chooses the language model. |

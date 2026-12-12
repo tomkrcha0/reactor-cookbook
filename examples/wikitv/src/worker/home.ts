@@ -1,6 +1,6 @@
 // The home page: the station's front door. Ten articles worth watching, as
 // instant prints that each start an episode, over a search for any other
-// article. The Worker writes the whole page, links and all; the app's script
+// article. The ten are drawn afresh from the whole topic list on every visit. The Worker writes the whole page, links and all; the app's script
 // is loaded only for its styles and fonts (client.css, inside the bundle).
 
 import { UA } from "./article";
@@ -8,37 +8,47 @@ import { APP, reactorUrl } from "../shared/config";
 import { markSvg } from "../shared/mark";
 import { TOPICS } from "../shared/topics";
 
-/** How many prints the line-up shows, and how many topics are asked about to fill them. */
+/** How many prints the line-up shows. */
 const SHOWN = 10;
-const ASKED = 14;
+/** The most titles Wikipedia's API answers about in one request. */
+const BATCH = 50;
+/** How long the topics' pictures and descriptions are kept before they are asked for again. */
+const KEPT_MS = 3_600_000;
 
 type Pick = { title: string; picture: string; about: string };
 type Page = { title: string; missing?: boolean; description?: string; thumbnail?: { source: string } };
 
 const esc = (text: string) => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-/** Today's line-up: the same topics for everyone all day (UTC), and others tomorrow. */
-function lineup(day: number): string[] {
-  let x = day || 1;
-  const rand = () => ((x = Math.imul(x ^ (x >>> 15), 2246822507) ^ Math.imul(x ^ (x >>> 13), 3266489909)) >>> 0) / 4294967296;
-  return TOPICS.map((t) => ({ t, at: rand() }))
-    .sort((a, b) => a.at - b.at)
-    .slice(0, ASKED)
-    .map((x) => x.t);
+/** One batch of topics, each with its picture and Wikipedia's one-line description of it. The address is the same every time, so Cloudflare keeps the answer. */
+async function batch(titles: string[]): Promise<Pick[]> {
+  const query = new URLSearchParams({ action: "query", format: "json", formatversion: "2", redirects: "1", titles: titles.join("|"), prop: "pageimages|description", piprop: "thumbnail", pithumbsize: "480", pilimit: "max" });
+  const res = await fetch(`https://en.wikipedia.org/w/api.php?${query}`, { headers: { "User-Agent": UA, Accept: "application/json" }, cf: { cacheTtl: KEPT_MS / 1000, cacheEverything: true } });
+  if (!res.ok) throw new Error(`Wikipedia answered ${res.status}`);
+  const pages = ((await res.json()) as { query?: { pages?: Page[] } }).query?.pages ?? [];
+  return pages.flatMap((p) => (p.thumbnail && !p.missing ? [{ title: p.title, picture: p.thumbnail.source, about: p.description ?? "" }] : []));
 }
 
-/** Each topic's picture and Wikipedia's one-line description of it: one request, kept for an hour. */
-async function picks(titles: string[]): Promise<Pick[]> {
-  const query = new URLSearchParams({ action: "query", format: "json", formatversion: "2", redirects: "1", titles: titles.join("|"), prop: "pageimages|description", piprop: "thumbnail", pithumbsize: "480", pilimit: "max" });
-  const res = await fetch(`https://en.wikipedia.org/w/api.php?${query}`, { headers: { "User-Agent": UA, Accept: "application/json" }, cf: { cacheTtl: 3600, cacheEverything: true } });
-  if (!res.ok) return [];
-  const pages = ((await res.json()) as { query?: { pages?: Page[] } }).query?.pages ?? [];
-  // The API answers in its own order: put the pages back in the line-up's.
-  const found = new Map(pages.map((p) => [p.title, p]));
-  return titles.flatMap((t) => {
-    const p = found.get(t);
-    return p?.thumbnail && !p.missing ? [{ title: p.title, picture: p.thumbnail.source, about: p.description ?? "" }] : [];
-  });
+/** Every topic that has a picture: asked for once, then kept in this Worker's memory for an hour. A failed answer is not kept. */
+let kept: { at: number; all: Promise<Pick[]> } | null = null;
+function pool(): Promise<Pick[]> {
+  if (!kept || Date.now() - kept.at > KEPT_MS) {
+    const batches = Array.from({ length: Math.ceil(TOPICS.length / BATCH) }, (_, i) => batch(TOPICS.slice(i * BATCH, (i + 1) * BATCH)));
+    const all = Promise.all(batches).then((b) => b.flat());
+    all.catch(() => (kept = null));
+    kept = { at: Date.now(), all };
+  }
+  return kept.all;
+}
+
+/** This visit's line-up: ten of the topics at random, so a refresh brings others. */
+async function lineup(): Promise<Pick[]> {
+  const all = await pool().catch(() => []);
+  return all
+    .map((p) => ({ p, at: Math.random() }))
+    .sort((a, b) => a.at - b.at)
+    .slice(0, SHOWN)
+    .map((x) => x.p);
 }
 
 const print = (p: Pick, i: number) => `
@@ -51,7 +61,7 @@ const print = (p: Pick, i: number) => `
       </li>`;
 
 export async function home(dev: boolean): Promise<Response> {
-  const shown = (await picks(lineup(Math.floor(Date.now() / 86_400_000))).catch(() => [])).slice(0, SHOWN);
+  const shown = await lineup();
   const client = dev ? "/src/client/main.tsx" : "/assets/wtv-client.js";
   const about = "Any Wikipedia article as a short TV episode, filmed live while you watch.";
   // Until the script brings the styles, the page is the TV's dark and nothing else. Without scripts it is shown as it is.
@@ -97,5 +107,5 @@ export async function home(dev: boolean): Promise<Response> {
 </main>
 </body>
 </html>`;
-  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }

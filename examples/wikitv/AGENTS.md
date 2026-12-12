@@ -99,7 +99,7 @@ Do these in order. Ask the user before step 6 (it deploys to their account).
 | The downloaded file or its watermark | `src/client/recorder.ts` (`drawBug()` draws the mark) |
 | Pause and Play | `src/client/timeshift.ts`, and `pause()` / `play()` in `src/client/Episode.tsx` |
 | The topics offered on the home page and the end card | `TOPICS` in `src/shared/topics.ts`: exact titles of English articles that have a lead picture |
-| The home page | `src/worker/home.ts` (the page and how the day's ten are picked); "The home page" in `src/client/client.css` |
+| The home page | `src/worker/home.ts` (the page and how each visit's ten are picked); "The home page" in `src/client/client.css` |
 | How the episode is shared, or the words sent with the link | `src/client/Share.tsx` (`ShareLink`, `POST`) |
 | The look of the bar, TV, chapter prints and control room | `src/client/client.css` (all classes start with `wtv-`) |
 | The keys on the camera, and what is in its ☰ menu | the `.wtv-transport` block and `TvMenu` in `src/client/Episode.tsx`; "The camera's keys" in `src/client/client.css` |
