@@ -101,18 +101,25 @@ not leave its clip running on in silence, and a long one is not cut off when
 the clip ends. An episode runs 60 to 90 seconds.
 
 An article usually holds more than one story. Part 1's planner lists them
-(`parts` in the plan, at most `EPISODE.maxParts`), and tells the first. When
-there is another, it starts by itself the moment the episode ends, inside
-the TV, and a last note on the film strip skips to it sooner (a link can
-also open one, `?part=2`). With two chapters to go, the page asks for the
-next part's plan and script edit, so they are in the cache when it starts.
-The parts play as one programme: a part that has another after it ends on
-its answer with no goodbye, and a later part starts on its hook with no
-welcome, no "part 2" and not the format's opening line (`planMessage()`;
-the script editor is told the same through `joins`).
-It is an episode of its own, with a new plan and a new video
-session. `/api/plan` plans a later part from part 1's list: it is told the
-story to tell, and what the earlier parts told, so it repeats none of it.
+(`parts` in the plan, at most `EPISODE.maxParts`), and tells the first. The
+parts play as one programme, in the same video session, with no break between
+them: as a part's first chapter goes on air, `joinNext()` in `Episode.tsx`
+asks for the next part's plan and script edit, and adds its chapters to the
+end of the running order. The production line goes on into them as if they
+were more chapters of the same episode, so the next part's first clip is
+filmed while the last ones of the part before it play. The joined part keeps
+the first part's show name and the host's voice, and the host's caught face
+(see "The host") goes on with it. The film strip and the control room grow by
+the new chapters, and a last note on the strip still skips ahead to the part
+after the ones joined (a link can also open one, `?part=2`): that starts the
+part as an episode of its own, with a new plan and a new video session. So
+does a next part that could not be planned in time.
+A part that has another after it ends on its answer with no goodbye, and a
+later part starts on its hook with no welcome, no "part 2" and not the
+format's opening line (`planMessage()`; the script editor is told the same
+through `joins`). `/api/plan` plans a later part from part 1's list: it is
+told the story to tell, and what the earlier parts told, so it repeats none
+of it.
 
 The planner is told to think like someone who makes short videos for a living:
 find the hook, open on it, tell the article as a story with a set-up, a build,
@@ -469,11 +476,11 @@ recording is held, only once the picture has stopped.
 The TV shows the show style twice: as a tag over the title on the picture,
 and as a picker. On a wide screen
 the picker is the one from the article's bar, in the row at the top of the
-picture; below 1001 px and in the small player it is a switch beside the
-volume. Picking another
+picture; on every screen it is also in the menu behind the ☰ key at the right
+of the camera. Picking another
 one starts the episode over in that style: `changeVibe()` in `App.tsx` calls
 `restart()`, which gives the TV a new episode, with a new plan and a new video
-session, the same way the next part starts. The TV goes back to its tuning
+session, the same way a part that is skipped to starts. The TV goes back to its tuning
 screen, for a few seconds when someone has watched the article in that style
 today (the plan and the shots come from the cache), otherwise for as long as a
 first episode takes.

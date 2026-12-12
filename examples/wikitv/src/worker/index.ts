@@ -1,5 +1,5 @@
 import { analyticsConfig, ingest } from "./analytics";
-import { director, face, guard, image, languages, plan, script, token } from "./api";
+import { director, face, guard, image, languages, plan, script, still, token } from "./api";
 import { cleanLang } from "./article";
 import { proxyWiki } from "./wiki";
 
@@ -32,6 +32,7 @@ export default {
       if (pathname === "/api/director") return director(req, env, ctx);
       if (pathname === "/api/script") return script(req, env, ctx);
       if (pathname === "/api/face") return face(req, env);
+      if (pathname === "/api/still") return still(req, env, ctx);
     }
     // Usage analytics, on their way to PostHog (only with POSTHOG_KEY; see src/worker/analytics.ts).
     if (pathname.startsWith("/ingest/")) return ingest(req, url, env);

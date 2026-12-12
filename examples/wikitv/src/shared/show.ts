@@ -754,6 +754,11 @@ export type Analytics = { key: string; apiHost: string; uiHost: string };
 // host's later clips (see src/client/host.ts and docs/EPISODES.md).
 
 /** How clearly a frame shows the host's face, from 0 to 3. */
+/** What the image model is asked for a chapter's print on the film strip (see still() in src/worker/api.ts). */
+export function stillPrompt(beat: string): string {
+  return `A single frame from a TV episode, as a photograph: ${beat} Cinematic, natural light, rich colour, one clear subject filling the frame. No text, no captions, no logos, no borders.`;
+}
+
 export const FACE_CLARITY = [
   "the host isn't in the picture",
   "small, turned away, or blocked",

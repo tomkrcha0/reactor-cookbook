@@ -125,10 +125,14 @@ export function App({ page }: { page: PageData }) {
     setEnded(false);
     setEpisode({ key: Date.now(), jwt: tokenSource() });
   }
-  /** The article's next part. */
-  function nextPart() {
-    track("next_part_started", { part: part + 1, vibe });
-    restart(part + 1);
+  /**
+   * Part `n` of the article, as an episode of its own. The next part usually plays straight on inside
+   * the episode (see joinNext() in Episode.tsx); this is for the strip's last note, which skips ahead,
+   * and for a next part that could not be joined on in time.
+   */
+  function nextPart(n: number) {
+    track("next_part_started", { part: n, vibe });
+    restart(n);
   }
   const [toast, setToast] = useState<string | null>(null);
   // The other languages this article is written in, for the language picker: Wikipedia's own list.
@@ -155,19 +159,22 @@ export function App({ page }: { page: PageData }) {
     if (stage !== "idle") q.set("watch", "1");
     location.href = `/wiki/${encodeURIComponent(to.title.replace(/ /g, "_"))}${q.size ? `?${q}` : ""}`;
   }
-  // The same picker on the article's bar and on the TV.
+  // The same picker on the article's bar and on the TV, where its menu has it too.
+  const languageSelect = (
+    <select value={page.lang} onChange={(e) => changeLanguage(e.target.value)}>
+      <option value={page.lang}>{ownName(page.lang)}</option>
+      {languages.map((l) => (
+        <option key={l.lang} value={l.lang}>
+          {capital(l.name, l.lang)}
+        </option>
+      ))}
+    </select>
+  );
   const languagePicker = (
     <label className="wtv-vibe wtv-lang" title="Language: the article, and its episode, in another language">
       <span className="wtv-sr">Language</span>
       <span className="wtv-vibe-emoji" aria-hidden="true">🌐</span>
-      <select value={page.lang} onChange={(e) => changeLanguage(e.target.value)}>
-        <option value={page.lang}>{ownName(page.lang)}</option>
-        {languages.map((l) => (
-          <option key={l.lang} value={l.lang}>
-            {capital(l.name, l.lang)}
-          </option>
-        ))}
-      </select>
+      {languageSelect}
     </label>
   );
   const [line, setLine] = useState(0);
@@ -503,6 +510,7 @@ export function App({ page }: { page: PageData }) {
           page={episodePage}
           onNextPart={nextPart}
           languagePicker={languagePicker}
+          languageSelect={languageSelect}
           vibe={vibe}
           onVibe={changeVibe}
           audio={tvAudio}

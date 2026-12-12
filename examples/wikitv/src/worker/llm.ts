@@ -107,6 +107,24 @@ export async function llmCall<T>(env: Env, model: string, run: (m: LanguageModel
   throw new Error("unreachable");
 }
 
+/**
+ * The image model that develops each chapter's print on the film strip, from the chapter's beat:
+ * quick (about a second) and cheap, on Workers AI with no key. The prints are only on the strip;
+ * nothing it draws goes to the video model.
+ */
+export const STILL_MODEL = "@cf/black-forest-labs/flux-1-schnell";
+
+/**
+ * Draw one picture for a print, as base64 JPEG. FLUX.1 schnell answers in about 1.5 s, so a part's
+ * prints are drawn before its first clip is on air. (FLUX.2 klein can draw at the print's size,
+ * a third of the bytes, but takes 6 to 8 s.)
+ */
+export async function stillCall(env: Env, prompt: string): Promise<string> {
+  const out = await env.AI.run(STILL_MODEL, { prompt, steps: 4 });
+  if (!out?.image) throw new Error("no picture");
+  return out.image;
+}
+
 /** Workers AI model that can look at pictures, used if the gateway's vision model fails. */
 export const WORKERS_AI_VISION_FALLBACK = "@cf/meta/llama-4-scout-17b-16e-instruct";
 

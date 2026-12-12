@@ -236,7 +236,8 @@ const Print = memo(function Print({
       {still ? (
         <button type="button" className="wtv-print" onClick={() => onOpen(index)} title={`${title}: show the prompt this clip was filmed from`}>
           <span className="wtv-print-exposure" aria-hidden="true">
-            <img src={still} alt="" loading="lazy" />
+            {/* It develops as it loads: faded in once, never swapped (see printStill in Episode.tsx). */}
+            <img src={still} alt="" onLoad={(e) => e.currentTarget.classList.add("wtv-developed")} />
             <span className="wtv-print-stamp">{label ?? timecode(start)}</span>
           </span>
           <span className="wtv-print-title">{title}</span>

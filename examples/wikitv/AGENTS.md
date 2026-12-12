@@ -101,6 +101,10 @@ Do these in order. Ask the user before step 6 (it deploys to their account).
 | The topics offered on the end card | `TOPICS` in `src/client/Topics.tsx`: exact titles of English articles that have a lead picture |
 | How the episode is shared, or the words sent with the link | `src/client/Share.tsx` (`ShareLink`, `POST`) |
 | The look of the bar, TV, chapter prints and control room | `src/client/client.css` (all classes start with `wtv-`) |
+| The keys on the camera, and what is in its ☰ menu | the `.wtv-transport` block and `TvMenu` in `src/client/Episode.tsx`; "The camera's keys" in `src/client/client.css` |
+| The pictures on the chapter prints | `developStills()` and `printStill()` in `src/client/Episode.tsx`; `still()` in `src/worker/api.ts`; `stillPrompt()` in `src/shared/show.ts`; `STILL_MODEL` in `src/worker/llm.ts` |
+| How the next part plays straight on | `joinNext()` and `partOf()` in `src/client/Episode.tsx`. See "parts" in `docs/EPISODES.md`. |
+| The welcome card on a first visit | `src/client/Intro.tsx`; its preview frame is `public/intro-preview.jpg` |
 | Which Wikipedia parts are kept or replaced | the `HTMLRewriter` handlers in `src/worker/wiki.ts` |
 | Usage analytics (PostHog): turn on, add events, or remove | `POSTHOG_KEY` secret; `track()` and the event list in `src/client/analytics.ts`; the `/ingest` proxy in `src/worker/analytics.ts` |
 
@@ -114,7 +118,7 @@ Keep these when you change the app. Each one has a reason.
 - **Keys stay on the server.** `REACTOR_API_KEY` is a Worker secret (`.dev.vars` locally) and only code in `src/worker/` reads it. Never send it to the browser or commit `.dev.vars`.
 - **One way to get a video session.** `token()` in `src/worker/api.ts` swaps the key for a short-lived token that allows one `reactor/pika-h3-flex` session, limited by `TOKEN_LIMIT`. Don't add another path.
 - **Language-model routes are guarded.** Every `POST /api/…` route passes `guard()` in `src/worker/api.ts` first: it answers this site's own pages only and is limited by `API_LIMIT`. These routes spend the account's AI credits, so a new one goes behind the same check (`src/worker/index.ts`).
-- **One place picks the language model:** `src/worker/llm.ts`. Route every text call through `llmCall()` and every picture call through `visionCall()`; both fall back (a Workers AI model to `GATEWAY_FALLBACK` first, everything to Workers AI in the end) if the provider fails, so the app keeps working.
+- **One place picks the language model:** `src/worker/llm.ts`. Route every text call through `llmCall()`, every call that looks at a picture through `visionCall()`, and the prints' pictures through `stillCall()`. The first two fall back (a Workers AI model to `GATEWAY_FALLBACK` first, everything to Workers AI in the end) if the provider fails, so the app keeps working; a print whose picture can't be drawn stays a sticky note.
 - **The facts come from the planner.** The script editor (`/api/script`) may reorder chapters and reword their lines once, before filming, but keeps each chapter's facts; after that, the director only fills in shot fields and `assemblePrompt()` adds the line as written. Don't let any other model rewrite a line, and don't make chapter 1 wait for the editor.
 - **No pictures of people go to the video model.** It copies faces. `checkPictures()` in `src/worker/api.ts` checks every article picture, in parallel with planning so it adds no time; the only face sent is the host's own, caught from an earlier clip.
 - **Serious topics are decided first.** `isSerious()` runs before planning, and a serious topic gets planner instructions with no comedy in them. Don't merge this into one prompt: small models ignore "be funny, except when…".

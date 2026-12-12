@@ -2,7 +2,7 @@ import { generateText, Output } from "ai";
 import { z } from "zod";
 import { MODEL_NAME } from "@reactor-models/pika-h3-flex/core";
 import { UA, articleLanguages, cleanLang, cleanPart, digest, digestBudget, fetchArticle, fullSections, type Article } from "./article";
-import { llmCall, visionCall } from "./llm";
+import { STILL_MODEL, llmCall, stillCall, visionCall } from "./llm";
 import { EPISODE } from "../shared/config";
 import {
   assemblePrompt,
@@ -21,6 +21,7 @@ import {
   SCRIPT_SYSTEM,
   scriptMessage,
   SENSITIVITY_SYSTEM,
+  stillPrompt,
   type EpisodePart,
   type PlanResponse,
   type Vibe,
@@ -459,6 +460,31 @@ const FaceBody = z.object({
 });
 
 /** Find the host's head in a video frame: a box (fractions of the frame) and a clarity score from 0 to 3. */
+/**
+ * The picture on a chapter's print, drawn from its beat while the episode starts, so the film strip
+ * has its pictures from its first frame and none of them changes later. Kept for a day, like the plan
+ * the beat comes from: everyone who watches that plan gets the same prints, at no cost.
+ */
+export async function still(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const body = (await req.json().catch(() => null)) as { beat?: unknown } | null;
+  const beat = typeof body?.beat === "string" ? body.beat.trim().slice(0, 900) : "";
+  if (!beat) return json({ error: "Missing beat." }, 400);
+  const prompt = stillPrompt(beat);
+  const key = `still/${await fingerprint(STILL_MODEL, prompt)}`;
+  let picture = await recall<string>(env, key);
+  if (!picture) {
+    try {
+      picture = await stillCall(env, prompt);
+    } catch (error) {
+      console.warn("still:", error instanceof Error ? error.message.slice(0, 200) : error);
+      return json({ error: "The picture could not be drawn." }, 502);
+    }
+    keep(env, ctx, key, picture);
+  }
+  const bytes = Uint8Array.from(atob(picture), (c) => c.charCodeAt(0));
+  return new Response(bytes, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=86400" } });
+}
+
 export async function face(req: Request, env: Env): Promise<Response> {
   const raw = (await req.json().catch(() => null)) as { model?: unknown } | null;
   // Local dev only: try another model per request ({"model": "google/…"}).

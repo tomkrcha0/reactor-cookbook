@@ -25,14 +25,21 @@ and the later chapters are filmed while the earlier ones play.
 - **Press Watch.** While the episode is planned, the page turns into an old TV
   tuning in a weak channel: light snow and wavering rows that clear as the
   tuner homes in, until it locks on. Then the page shrinks into a TV and the episode
-  starts. A row of instant prints along the bottom shows the chapters as they
-  are written, filmed and shown. Open a chapter to read the exact prompt its clip
-  was filmed from in the control room. The control room starts closed; its
-  "i" key swaps the chapters for the script, the log and the credits.
+  starts. A row of instant prints comes out of the camera along the bottom, one
+  per chapter, each with a picture from the article or one drawn for it while the
+  episode starts, so the row is complete from its first frame. Pause and the
+  volume sit at the camera's left; the ☰ key at its right has the rest: read
+  along, skip, captions, the control room, download, full screen, the show style
+  and the language. Open a chapter to read the exact prompt its clip was filmed
+  from in the control room. The control room starts closed; its "i" key swaps
+  the chapters for the script, the log and the credits.
+- **It plays on.** An article with more than one story is told in parts, and
+  the next part plays straight on in the same session: it is planned while the
+  part before it plays.
 - **Upright on a phone.** A phone held upright asks the model for a 9:16
   picture (`setCanvas`), so the episode fills the screen, with the chapter
-  prints three or so at a time in a row above the keys. Everything else gets
-  16:9.
+  prints three or so at a time in a row above the keys. A tap on the picture
+  puts the prints away (the TV says so once). Everything else gets 16:9.
 - **Read along.** The TV moves to a corner and the page follows the section on
   air.
 - **Turn it off.** The TV switches off like an old CRT, and the page comes back
@@ -233,7 +240,7 @@ the prompts, the timings, and how to use another source than Wikipedia.
 | `src/client/signoff.ts` | Tells when the last clip has really finished playing, so the end card doesn't cut it off. |
 | `src/client/transitions.ts` | The page-to-TV animations and the on-air highlight. |
 | `src/client/Static.tsx` | The snow on the TV's screen while it tunes in, signs off or fails: one picture of noise drawn once, and a CSS animation that jumps it about 25 times a second, so the compositor does it all. |
-| `src/client/Intro.tsx` | The welcome shown on a first visit. |
+| `src/client/Intro.tsx` | The welcome shown on a first visit, with a frame from a real episode (`public/intro-preview.jpg`). |
 | `src/client/Remix.tsx` | The Remix button and panel. |
 | `src/client/analytics.ts` | Loads PostHog when the Worker has a key, and the list of events. |
 | `src/client/client.css` | All the app's styles, prefixed `wtv-` so they don't clash with Wikipedia's. |

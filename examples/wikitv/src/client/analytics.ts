@@ -14,6 +14,8 @@
 //   episode_downloaded  the video was saved
 //   episode_shared      a way to share was used      { method }
 //   vibe_changed        the show style was picked    { vibe }
+//   next_part_joined    the next part plays straight on, in the same session  { part, vibe }
+//   next_part_started   a part starts as an episode of its own (skipped to)   { part, vibe }
 //   featured_watched    Watch on the Main Page
 //   remix_opened / remix_action                      { action }
 //   reactor_clicked     a "powered by Reactor" link  { placement }
