@@ -127,9 +127,9 @@ npx wrangler login               # once; local runs use your account's AI
 npm run dev
 ```
 
-Open <http://localhost:5173>. The app starts on Wikipedia's Main Page: press
-**Watch today's featured article**, or open any article and press **Watch this
-article**.
+Open <http://localhost:5173>. The app starts on its home page: today's line-up
+of ten articles, each a print that starts its episode, and a search for any
+other. On an article, press **Watch this article**.
 
 `npm run dev` runs the Worker in workerd, Cloudflare's runtime, so it behaves
 locally as it does once deployed.
@@ -227,9 +227,11 @@ the prompts, the timings, and how to use another source than Wikipedia.
 | `src/shared/config.ts` | Name, links and pacing: what a copy changes first. |
 | `src/shared/mark.ts` | The station mark, for the bar, the header logo and the recording. |
 | `src/shared/show.ts` | Show styles, the planner and director prompts, and the prompt assembly. |
+| `src/shared/topics.ts` | A hundred articles worth watching, for the home page and the end card. |
 | `src/shared/schemas.ts` | The formats the language models answer in (zod). Only the Worker imports it. |
 | `src/worker/index.ts` | The Worker's routes. |
 | `src/worker/wiki.ts` | The Wikipedia proxy. |
+| `src/worker/home.ts` | The home page: ten articles from `src/shared/topics.ts`, other ones each day. |
 | `src/worker/api.ts` | The token, plan, director, picture and face routes. |
 | `src/worker/article.ts` | Fetches an article's text and pictures for the planner. |
 | `src/worker/llm.ts` | Chooses the language model. |
@@ -241,7 +243,7 @@ the prompts, the timings, and how to use another source than Wikipedia.
 | `src/client/host.ts` | Catches the host's face from the video, to keep it the same. |
 | `src/client/recorder.ts` | Records the episode with the WikiTV mark on it, for Download. |
 | `src/client/timeshift.ts` | Pause: the model has no pause, so the rest of the clip on air is recorded while the viewer is paused, and Play shows it from where the picture stopped. |
-| `src/client/Topics.tsx` | The end card's prints: a hundred topics people are curious about, five of them offered as what to watch next. |
+| `src/client/Topics.tsx` | The end card's prints: five topics from `src/shared/topics.ts`, offered as what to watch next. |
 | `src/client/Share.tsx` | The end card's link to the episode, with Copy link on a computer and the device's share sheet on a phone. |
 | `src/client/signoff.ts` | Tells when the last clip has really finished playing, so the end card doesn't cut it off. |
 | `src/client/transitions.ts` | The page-to-TV animations and the on-air highlight. |

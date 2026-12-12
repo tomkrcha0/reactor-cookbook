@@ -26,10 +26,11 @@ function expect(condition, message) {
 
 let plan = null;
 
-await check("root opens Wikipedia's Main Page", async () => {
+await check("root is the home page, with its line-up", async () => {
   const res = await fetch(`${base}/`, { redirect: "manual" });
-  expect(res.status === 302, `expected 302, got ${res.status}`);
-  expect((res.headers.get("location") ?? "").includes("/wiki/Main_Page"), `redirects to ${res.headers.get("location")}`);
+  expect(res.status === 200, `expected 200, got ${res.status}`);
+  const prints = ((await res.text()).match(/class="wtv-print"/g) ?? []).length;
+  expect(prints === 10, `expected 10 prints in the line-up, got ${prints}`);
 });
 
 await check("article page is proxied with the client injected", async () => {

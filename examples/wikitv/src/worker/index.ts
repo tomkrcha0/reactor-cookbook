@@ -1,6 +1,7 @@
 import { analyticsConfig, ingest } from "./analytics";
 import { director, face, guard, image, languages, plan, script, still, token } from "./api";
 import { cleanLang } from "./article";
+import { home } from "./home";
 import { proxyWiki } from "./wiki";
 
 export default {
@@ -19,8 +20,9 @@ export default {
       if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
       return proxyWiki(req, url, import.meta.env.DEV, analyticsConfig(env));
     }
-    // The site opens on Wikipedia's own front page, so it is Wikipedia from the first screen.
-    if (pathname === "/" || pathname === "/wiki") return Response.redirect(new URL(`/wiki/Main_Page${url.search}`, url).toString(), 302);
+    // The site opens on its home page: ten articles worth watching, and a search for any other.
+    if (pathname === "/") return home(import.meta.env.DEV);
+    if (pathname === "/wiki") return Response.redirect(new URL(`/wiki/Main_Page${url.search}`, url).toString(), 302);
     if (pathname === "/api/token") return token(req, env);
     if (pathname === "/api/languages") return languages(url);
     if (pathname === "/api/image") return image(url);
