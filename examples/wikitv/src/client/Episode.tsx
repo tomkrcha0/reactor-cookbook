@@ -24,6 +24,8 @@ const startOf = (chapters: { line: string }[], i: number) => chapters.slice(0, i
 /** How long chapter 2 waits for the script editor before keeping the planner's script. */
 const SCRIPT_WAIT_MS = 12000;
 const RECENT_PROMPTS = EPISODE.recentPrompts;
+/** How many prints are drawn at once (developStills): enough to finish a part's strip well inside its first clip, few enough to leave the connections free. */
+const STILLS_AT_ONCE = 2;
 
 type Plan = PlanResponse["plan"];
 type Model = ReturnType<typeof usePikaH3Flex>;
@@ -154,10 +156,16 @@ function Episode(props: {
   // The player: where the broadcast is, a frame from each chapter that has aired, and the viewer's settings.
   const [clock, setClock] = useState<Clock | null>(null);
   const [frames, setFrames] = useState<Record<number, string>>({});
-  // Each print's picture, drawn from its chapter's beat as soon as the part is planned (see developStills),
+  // Each print's picture, drawn from its chapter's beat once the first picture is on air (see developStills),
   // and the picture each print first showed: a print keeps it, so nothing on the strip changes under the viewer.
   const [stills, setStills] = useState<Record<string, string>>({});
   const stillsAsked = useRef(new Set<string>());
+  // Opens when the first picture is on air: until then the prints wait, so they take nothing from chapter 1.
+  const [firstPicture] = useState(() => {
+    let open = () => {};
+    const shown = new Promise<void>((resolve) => (open = resolve));
+    return { shown, open };
+  });
   const printed = useRef(new Map<string, string>());
   // The control room (every chapter's prompt, the script, the log) starts put away: a drawer
   // on wide screens, a list under the picture on narrower ones. A key opens it on both.
@@ -332,6 +340,7 @@ function Episode(props: {
       if (i !== undefined && lastJoined && i === lastJoined.start) void joinNext();
       if (pictureAt.current === null) {
         pictureAt.current = performance.now();
+        firstPicture.open();
         track("episode_on_air", { seconds_to_picture: secondsSince(watchedAt.current), chapters: planRef.current?.chapters.length, serious: seriousRef.current });
       }
       if (i !== undefined) {
@@ -665,32 +674,44 @@ function Episode(props: {
   const stillsRef = useRef(stills);
   stillsRef.current = stills;
   /**
-   * Draw the prints for these chapters, all at once, while the part's first clip is being filmed: a
-   * chapter with no article picture gets one drawn from its beat (/api/still, about 1.5 s), so the strip
-   * comes up with every print developed. A picture that can't be drawn leaves its chapter a sticky note.
+   * Draw the prints for these chapters: a chapter with no article picture gets one drawn from its beat
+   * (/api/still, about 1.5 s each). Nothing waits for them. They start only once the first picture is on
+   * air, and STILLS_AT_ONCE at a time in chapter order, so they never hold up a clip's director, script or
+   * picture upload (over HTTP/1.1 a page has six connections to its own site). Until its picture comes, a
+   * print is a sticky note; a picture that can't be drawn leaves it one.
    */
   async function developStills(chapters: PlannedChapter[]) {
     const todo = chapters.filter((c) => !c.pictureSrc && c.beat && !stillsAsked.current.has(c.beat));
+    if (!todo.length) return;
     todo.forEach((c) => stillsAsked.current.add(c.beat));
+    await firstPicture.shown;
     const t0 = performance.now();
-    const drawn = await Promise.all(
-      todo.map(async (c) => {
-        try {
-          const res = await fetch("/api/still", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ beat: c.beat }) });
-          if (!res.ok || unmounted.current) return false;
-          const url = URL.createObjectURL(await res.blob());
-          if (unmounted.current) {
-            URL.revokeObjectURL(url);
-            return false;
-          }
-          setStills((s) => ({ ...s, [c.beat]: url }));
-          return true;
-        } catch {
-          return false;
-        }
-      }),
-    );
-    if (todo.length) say(`prints  ${drawn.filter(Boolean).length}/${todo.length} drawn (${((performance.now() - t0) / 1000).toFixed(1)}s)`);
+    let next = 0;
+    let drawn = 0;
+    const draw = async () => {
+      while (next < todo.length && !unmounted.current) {
+        if (await drawStill(todo[next++])) drawn++;
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(STILLS_AT_ONCE, todo.length) }, draw));
+    if (!unmounted.current) say(`prints  ${drawn}/${todo.length} drawn (${((performance.now() - t0) / 1000).toFixed(1)}s, after the first picture)`);
+  }
+
+  /** Draw one chapter's print; true once its picture is on the strip. */
+  async function drawStill(c: PlannedChapter): Promise<boolean> {
+    try {
+      const res = await fetch("/api/still", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ beat: c.beat }) });
+      if (!res.ok || unmounted.current) return false;
+      const url = URL.createObjectURL(await res.blob());
+      if (unmounted.current) {
+        URL.revokeObjectURL(url);
+        return false;
+      }
+      setStills((s) => ({ ...s, [c.beat]: url }));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /** A print's picture: the article's, else the one drawn for it, else a frame from its clip. Once shown, it stays. */
@@ -1223,11 +1244,6 @@ function Episode(props: {
                         <span className="wtv-ch-num">{String(i + 1).padStart(2, "0")}</span>
                         <span className="wtv-ch-still">
                           {still ? <img src={still} alt="" loading="lazy" /> : <span className="wtv-ch-still-blank" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>}
-                          {states[i] === "onair" && (
-                            <span className="wtv-ch-eq" aria-hidden="true">
-                              <i /><i /><i /><i /><i />
-                            </span>
-                          )}
                         </span>
                         <span className="wtv-ch-body">
                           <strong>{c.title}</strong>
@@ -1305,9 +1321,6 @@ function Episode(props: {
                   {captions && <Narration key={`cc-${onAir}`} line={chapter.line} clock={clock} />}
                   {/* Under the title and the narration, so it stays put while the lines above it change length. */}
                   <div className="wtv-now-kicker" key={`k-${onAir}`}>
-                    <span className="wtv-now-eq" aria-hidden="true">
-                      <i /><i /><i /><i /><i />
-                    </span>
                     <b>Chapter {String(onAir! + 1).padStart(2, "0")}</b>
                     <span className="wtv-now-rule" aria-hidden="true" />
                     <span className="wtv-now-ch">{chapter.title}</span>

@@ -27,10 +27,11 @@ and the later chapters are filmed while the earlier ones play.
   tuner homes in, until it locks on. Then the page shrinks into a TV and the episode
   starts. The chapters are a row of instant prints that comes out of the camera
   along the bottom, one per chapter, each with a picture from the article or one
-  drawn for it while the episode starts. They are one size, and each print's
-  picture develops from left to right as its chapter airs, so the row shows how
-  far the episode has come. Upright on a phone or tablet, a tap on the picture
-  puts the prints away and a second tap brings them back. Pause and the
+  drawn for it once the episode is on air (nothing waits for those). They are
+  one size, and each print's picture develops from left to right as its chapter
+  airs, so the row shows how far the episode has come. Upright on a phone or
+  tablet, a tap on the picture puts the prints away and a second tap brings them
+  back. Pause and the
   volume sit at the camera's left; the ☰ key at its right has the rest: read
   along, skip, captions, the control room, download, full screen, the show style
   and the language. Open a chapter to read the exact prompt its clip was filmed

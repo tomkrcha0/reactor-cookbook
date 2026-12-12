@@ -495,8 +495,8 @@ const FaceBody = z.object({
 
 /** Find the host's head in a video frame: a box (fractions of the frame) and a clarity score from 0 to 3. */
 /**
- * The picture on a chapter's print, drawn from its beat while the episode starts, so the film strip
- * has its pictures from its first frame and none of them changes later. Kept for a day, like the plan
+ * The picture on a chapter's print, drawn from its beat once the episode's first picture is on air
+ * (the client waits, so the prints never hold up chapter 1), and kept: a print never changes later. Kept for a day, like the plan
  * the beat comes from: everyone who watches that plan gets the same prints, at no cost.
  */
 export async function still(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {

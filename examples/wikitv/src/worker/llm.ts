@@ -116,7 +116,7 @@ export const STILL_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 
 /**
  * Draw one picture for a print, as base64 JPEG. FLUX.1 schnell answers in about 1.5 s, so a part's
- * prints are drawn before its first clip is on air. (FLUX.2 klein can draw at the print's size,
+ * prints, drawn two at a time once the first picture is on air, are done well before chapter 2. (FLUX.2 klein can draw at the print's size,
  * a third of the bytes, but takes 6 to 8 s.)
  */
 export async function stillCall(env: Env, prompt: string): Promise<string> {
