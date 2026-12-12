@@ -1053,7 +1053,8 @@ h1.wtv-now-title { font: 390 clamp(40px, min(9.6cqw, 15vh), 154px)/1.12 var(--wt
 .wtv-reel-next .wtv-print.wtv-note { cursor: pointer; background: linear-gradient(170deg, rgba(255,255,255,.3), transparent 22%), linear-gradient(-48deg, rgba(160,60,20,.25) 0, rgba(255,200,170,0) 16%), #ffb38a; }
 .wtv-reel-next .wtv-print.wtv-note:hover { transform: rotate(0deg) translateY(-4px); }
 .wtv-reel-next .wtv-print-n { color: #a8401a; }
-.wtv-strip-off .wtv-prints .wtv-print { display: none; }
+/* It has no stretch of waveform under it: it stands on the same line as the prints, over where the wave would be. */
+.wtv-print-slot.wtv-reel-next { margin-bottom: 40px; }
 /* The strip's box reaches up over the chapter line (room for the print on air, which stands taller),
    and would take the clicks meant for it. Only the prints themselves take clicks. */
 .wtv-prints { pointer-events: none; }
@@ -1224,8 +1225,6 @@ h1.wtv-now-title { font: 390 clamp(40px, min(9.6cqw, 15vh), 154px)/1.12 var(--wt
   .wtv-tv.wtv-tall.wtv-mode-theater { --wtv-print-w: 104px; }
   .wtv-tv.wtv-tall.wtv-mode-theater .wtv-prints { display: flex; gap: 10px; margin: 0 -6px; padding: 6px 10px 0; scroll-padding: 0 10px; -webkit-overflow-scrolling: touch; }
   .wtv-theater.wtv-tall:not(.wtv-guide-off) + .wtv-tv .wtv-prints { display: none; }
-  /* A tap on the picture leaves it alone with the narration and the keys. */
-  .wtv-tv.wtv-tall.wtv-mode-theater.wtv-strip-hidden .wtv-prints { display: none; }
 }
 /* Turned sideways after it began: the whole upright picture, with the screen's sides left dark. */
 @media (orientation: landscape) {
@@ -1632,13 +1631,28 @@ ol.wtv-chapters { background: linear-gradient(rgba(182,200,220,.3), rgba(182,200
   .wtv-bar-opening .wtv-bar-word, .wtv-bar-theater .wtv-bar-word { display: inline; font-size: 17px; }
 }
 
-/* The prints put away (as the episode starts): on a computer or a tablet the camera is only as tall as its
-   keys and the waveform, and the title and narration drop to sit just over it. */
+/* Small prints (as the episode starts): tiny polaroids on the camera's edge, their pictures and nothing
+   written, over a finer waveform. Everything sized from a print (the camera, the title's place) follows the
+   width set here. They grow while a mouse is over them, and once opened (Episode.tsx, printsBig). */
+.wtv-tv.wtv-strip-hidden { --wtv-print-w: 40px; }
+.wtv-tv.wtv-tall.wtv-mode-theater.wtv-strip-hidden { --wtv-print-w: 36px; }
+.wtv-strip-hidden .wtv-prints { gap: 8px; }
+.wtv-strip-hidden .wtv-print-title, .wtv-strip-hidden .wtv-print-stamp, .wtv-strip-hidden .wtv-note-text, .wtv-strip-hidden .wtv-note-top, .wtv-strip-hidden .wtv-note-tape { display: none; }
+.wtv-strip-hidden .wtv-print { cursor: pointer; }
+.wtv-strip-hidden .wtv-print:hover { transform: rotate(0deg) translateY(-3px); }
+.wtv-strip-hidden .wtv-reel-onair .wtv-print { box-shadow: 0 0 0 1.5px #ee5a24, -1px 3px 5px rgba(6,3,8,.8), 0 0 10px rgba(255,105,36,.35); }
+.wtv-strip-hidden .wtv-print-wave i:nth-child(2n) { display: none; }
+.wtv-strip-hidden .wtv-print-wave i { width: 1.5px; }
+.wtv-strip-hidden .wtv-print-wave::before { display: none; }
+/* Grown, they come up out of the camera. */
+@keyframes wtv-print-grow { from { scale: .45; opacity: .6; } }
+.wtv-tv:not(.wtv-strip-hidden) .wtv-prints .wtv-print { animation: wtv-print-grow .26s var(--wtv-ease) both; }
+@media (prefers-reduced-motion: reduce) { .wtv-tv:not(.wtv-strip-hidden) .wtv-prints .wtv-print { animation: none; } }
+/* On a computer or a tablet the camera is only as tall as its keys under small prints, and the title and
+   narration sit just over them, moving with them as they grow. */
 @media (min-width: 641px) and (min-height: 521px) {
   .wtv-tv:not(.wtv-mode-pip) .wtv-strip-off.wtv-tv-controls::before { height: calc(var(--wtv-under) + 24px + var(--wtv-pad)); }
   .wtv-tv:not(.wtv-mode-pip) .wtv-strip-off .wtv-transport-left, .wtv-tv:not(.wtv-mode-pip) .wtv-strip-off .wtv-transport-right { height: 64px; }
-  .wtv-now.wtv-now-low { translate: 0 calc(var(--wtv-print-h) + clamp(46px, 5.6cqw, 88px) - clamp(20px, 2.2cqw, 34px) - 24px); }
-}
-@media (min-width: 641px) and (max-width: 1000px) and (min-height: 521px) {
-  .wtv-now.wtv-now-low { translate: 0 calc(var(--wtv-print-h) + 30px - 22px - 24px); }
+  .wtv-tv.wtv-strip-hidden:not(.wtv-mode-pip) .wtv-now { bottom: calc(var(--wtv-under) + var(--wtv-print-h) + 28px); }
+  .wtv-tv:not(.wtv-mode-pip) .wtv-now { transition: bottom .26s var(--wtv-ease), translate .45s var(--wtv-ease); }
 }

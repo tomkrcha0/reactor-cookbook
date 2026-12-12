@@ -164,9 +164,20 @@ function Episode(props: {
   const [guideOpen, setGuideOpen] = useState(false);
   // The control room shows the chapters, or behind its "i" key the script, the log and the credits.
   const [guideAbout, setGuideAbout] = useState(false);
-  // The chapter prints start put away, so the picture has the screen: the chapter line's chevron, the
-  // menu, or (upright on a phone or tablet) a tap on the picture brings them up.
+  // The chapter prints start small, so the picture has the screen: tiny polaroids on the camera's edge.
+  // They grow while a mouse is over them (peek), and stay grown once opened: a tap on a small print, the
+  // chapter line's chevron, the menu, or (upright on a phone or tablet) a tap on the picture.
   const [stripOpen, setStripOpen] = useState(false);
+  const [peek, setPeek] = useState(false);
+  const peekTimer = useRef(0);
+  const printsBig = stripOpen || peek;
+  /** The mouse came over the prints or left them: grow at once, settle back after a moment. */
+  function peekPrints(over: boolean) {
+    window.clearTimeout(peekTimer.current);
+    if (over) setPeek(true);
+    else peekTimer.current = window.setTimeout(() => setPeek(false), 350);
+  }
+  useEffect(() => () => window.clearTimeout(peekTimer.current), []);
   // Upright on a phone or tablet, a tap on the picture shows the prints and puts them away: said once, as the episode starts.
   const [tapHint, setTapHint] = useState(false);
   // A phone or tablet held upright asks the model for a 9:16 picture, which fills its screen (UPRIGHT). The
@@ -1278,7 +1289,7 @@ function Episode(props: {
         </aside>
       </div>
 
-      <div ref={tvRef} className={`wtv-tv wtv-mode-${mode}${paused ? " wtv-paused" : ""}${tall ? " wtv-tall" : ""}${stripOpen ? "" : " wtv-strip-hidden"}`}>
+      <div ref={tvRef} className={`wtv-tv wtv-mode-${mode}${paused ? " wtv-paused" : ""}${tall ? " wtv-tall" : ""}${printsBig ? "" : " wtv-strip-hidden"}`}>
         <div
           className="wtv-screen"
           ref={(el) => {
@@ -1306,7 +1317,7 @@ function Episode(props: {
             {live && chapter && (
               <>
                 <div className="wtv-shade" aria-hidden="true" />
-                <div className={`wtv-now${stripOpen ? "" : " wtv-now-low"}`}>
+                <div className="wtv-now">
                   <div className="wtv-now-style" key={`s-${airStyle.label}-${serious}`}>
                     <span aria-hidden="true">{serious ? "🎞️" : airStyle.emoji}</span> {serious ? "Played straight" : airStyle.label}
                   </div>
@@ -1319,7 +1330,7 @@ function Episode(props: {
                     </span>
                     <b>Chapter {String(onAir! + 1).padStart(2, "0")}</b>
                     <span className="wtv-now-rule" aria-hidden="true" />
-                    <button type="button" className="wtv-now-ch" onClick={() => setStripOpen((o) => !o)} aria-expanded={stripOpen} title={stripOpen ? "Hide the chapters" : "Show the chapters"}>
+                    <button type="button" className="wtv-now-ch" onClick={() => setStripOpen((o) => !o)} aria-expanded={stripOpen} title={stripOpen ? "Make the chapters small" : "Show the chapters large"}>
                       {chapter.title}
                       <span className="wtv-strip-chevron">
                         <Icon name="chevron" size={18} />
@@ -1392,7 +1403,7 @@ function Episode(props: {
                 </div>
               </div>
             )}
-            {tapHint && <div className="wtv-tap-hint" aria-live="polite">{stripOpen ? "Tap the picture to put the chapters away" : "Tap the picture to see the chapters"}</div>}
+            {tapHint && <div className="wtv-tap-hint" aria-live="polite">{stripOpen ? "Tap the picture to make the chapters small" : "Tap a print to see the chapters"}</div>}
             {live && soundBlocked && (
               <button type="button" className="wtv-unmute" onClick={toggleSound}>🔊 Tap for sound</button>
             )}
@@ -1414,7 +1425,7 @@ function Episode(props: {
         </div>
         {/* The camera body: the keys a viewer needs (pause and the volume) on its left, the chapter prints
             coming out of it, and everything else behind the menu key on its right. */}
-        <div className={`wtv-tv-controls${stripOpen ? "" : " wtv-strip-off"}`}>
+        <div className={`wtv-tv-controls${printsBig ? "" : " wtv-strip-off"}`}>
           <div className="wtv-transport">
             <div className="wtv-transport-left">
               <button
@@ -1438,7 +1449,8 @@ function Episode(props: {
                 stills={plan.chapters.map(printStill)}
                 clock={clock}
                 next={plan.next ? { part: lastPart + 1, teaser: plan.next, go: () => props.onNextPart(lastPart + 1) } : null}
-                onOpen={openChapter}
+                onOpen={(i) => (printsBig ? openChapter(i) : setStripOpen(true))}
+                onPeek={peekPrints}
               />
             )}
             <div className="wtv-transport-right">
@@ -1453,7 +1465,7 @@ function Episode(props: {
                     act: () => props.onMode(mode === "pip" ? "theater" : "pip", lastScroll.current),
                   },
                   { icon: "next", label: skipping ? "Skipping…" : "Skip to the next chapter", disabled: !live || readyCount === 0 || skipping, act: skip },
-                  { icon: "prints", label: "Chapter prints", on: stripOpen, act: () => setStripOpen((o) => !o) },
+                  { icon: "prints", label: "Large chapter prints", on: stripOpen, act: () => setStripOpen((o) => !o) },
                   { icon: "captions", label: "Captions", on: captions, act: () => setCaptions((c) => !c) },
                   { icon: guideOpen ? "panelClose" : "panelOpen", label: "Control room", hint: "every prompt, the script, the log", on: guideOpen, act: () => setGuideOpen((o) => !o) },
                   { icon: "download", label: "Download the episode", hint: canSave ? undefined : "ready when it ends", disabled: !canSave || saving, act: () => void download() },

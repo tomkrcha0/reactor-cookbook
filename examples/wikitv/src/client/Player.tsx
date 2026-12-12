@@ -134,7 +134,10 @@ export function FilmStrip({
   clock,
   next,
   onOpen,
+  onPeek,
 }: {
+  /** A mouse is over the prints, or has left them: small prints grow while it stays. */
+  onPeek?: (over: boolean) => void;
   /** The article's next part, when it has one: a last note that skips to it. */
   next?: { part: number; teaser: string; go: () => void } | null;
   id: string;
@@ -161,7 +164,12 @@ export function FilmStrip({
   }, [onAir]);
 
   return (
-    <ol className="wtv-prints" ref={list}>
+    <ol
+      className="wtv-prints"
+      ref={list}
+      onPointerEnter={(e) => e.pointerType === "mouse" && onPeek?.(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && onPeek?.(false)}
+    >
       {titles.map((title, i) => {
         const state = states[i] ?? "waiting";
         return (
