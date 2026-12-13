@@ -57,7 +57,10 @@
   --wtv-around: 18px;
   --wtv-bezel: 13px;
   --wtv-crt: 22px / 26px;
-  --wtv-body-r: 30px;
+ 
+  /* The tube's outline: a rounded rectangle whose sides, top and bottom bow out a little, in a 100x100 box that is
+     stretched to whatever it shapes (the screen, and the bezel around it). border-radius can only round corners. */
+  --wtv-tube: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M10.6 2.6C30.3 -0.87 69.7 -0.87 89.4 2.6C94.9 3.57 97.41 7.6 98.4 15.6C100.53 32.8 100.53 67.2 98.4 84.4C97.41 92.4 94.9 96.43 89.4 97.4C69.7 100.87 30.3 100.87 10.6 97.4C5.1 96.43 2.59 92.4 1.6 84.4C-0.53 67.2 -0.53 32.8 1.6 15.6C2.59 7.6 5.1 3.57 10.6 2.6Z'/%3E%3C/svg%3E");
   /* How much taller the bezel and the white above it make the TV than its picture, for the layouts that size it. */
   --wtv-frame: calc(var(--wtv-around) + 2 * var(--wtv-bezel) + 2px);
 }
@@ -343,17 +346,20 @@ ol.wtv-chapters { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-beha
 .wtv-tv.wtv-mode-theater, .wtv-tv.wtv-mode-pip { opacity: 1; pointer-events: auto; }
 .wtv-tv.wtv-mode-theater { z-index: 61; }
 .wtv-tv.wtv-mode-closing { opacity: 0; transition-delay: .3s; }
-/* The TV's body: a light grey bezel in Wikipedia's greys, lit from above with a flat gradient, on the white page. */
+/* The TV's body: a light grey bezel on the white page that follows the tube's outline all round, a band of Wikipedia's
+   greys lit from above with a flat gradient, its outer edge a thin grey line. */
 .wtv-screen {
-  position: relative; flex: 1; min-height: 0; margin: var(--wtv-around) var(--wtv-around) 0; border: 1px solid var(--wtv-border-subtle); border-radius: var(--wtv-body-r);
-  background: linear-gradient(180deg, var(--wtv-bg-subtle), var(--wtv-bg-interactive)); box-shadow: inset 0 1px 0 #fff;
+  position: relative; flex: 1; min-height: 0; margin: var(--wtv-around) var(--wtv-around) 0;
+  background: linear-gradient(180deg, var(--wtv-bg-subtle), var(--wtv-bg-interactive));
+  -webkit-mask: var(--wtv-tube) 0 0 / 100% 100% no-repeat; mask: var(--wtv-tube) 0 0 / 100% 100% no-repeat;
 }
+/* The contour: the outline drawn 2px wide, half of it cut off by the mask, so a 1px line on the bezel's edge. */
+.wtv-screen::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M10.6 2.6C30.3 -0.87 69.7 -0.87 89.4 2.6C94.9 3.57 97.41 7.6 98.4 15.6C100.53 32.8 100.53 67.2 98.4 84.4C97.41 92.4 94.9 96.43 89.4 97.4C69.7 100.87 30.3 100.87 10.6 97.4C5.1 96.43 2.59 92.4 1.6 84.4C-0.53 67.2 -0.53 32.8 1.6 15.6C2.59 7.6 5.1 3.57 10.6 2.6Z' fill='none' stroke='%23c8ccd1' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
 /* The screen, set into the bezel, shaped like a CRT's tube: a rounded rectangle whose sides, top and bottom bow out
    a little, so the bezel is a touch wider at the corners than at the middle of each side. border-radius can only
    round corners, so the shape is a mask: one outline in a 100x100 box, stretched to the screen (the bow and the
    corners grow with it). The border-radius stays for the page's landing (cornerOf() in transitions.ts). */
 .wtv-picture {
-  --wtv-tube: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M10.6 2.6C30.3 -0.87 69.7 -0.87 89.4 2.6C94.9 3.57 97.41 7.6 98.4 15.6C100.53 32.8 100.53 67.2 98.4 84.4C97.41 92.4 94.9 96.43 89.4 97.4C69.7 100.87 30.3 100.87 10.6 97.4C5.1 96.43 2.59 92.4 1.6 84.4C-0.53 67.2 -0.53 32.8 1.6 15.6C2.59 7.6 5.1 3.57 10.6 2.6Z'/%3E%3C/svg%3E");
   position: absolute; inset: var(--wtv-bezel); overflow: hidden; border-radius: var(--wtv-crt); background: var(--wtv-screen); transform-origin: 50% 50%;
   -webkit-mask: var(--wtv-tube) 0 0 / 100% 100% no-repeat; mask: var(--wtv-tube) 0 0 / 100% 100% no-repeat;
 }
@@ -695,7 +701,8 @@ ul.wtv-steps li.doing { color: var(--wtv-text); font-weight: 700; }
 /* ---- read along: a small player in the corner, over the article ---- */
 .wtv-tv.wtv-mode-pip { padding: 4px; border-radius: var(--wtv-radius); background: var(--wtv-bg); border: 1px solid var(--wtv-border); box-shadow: var(--wtv-shadow); }
 .wtv-tv.wtv-mode-pip { --wtv-crt: 12px / 14px; }
-.wtv-tv.wtv-mode-pip .wtv-screen { flex: none; aspect-ratio: 16 / 9; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.wtv-tv.wtv-mode-pip .wtv-screen { flex: none; aspect-ratio: 16 / 9; margin: 0; background: none; -webkit-mask: none; mask: none; }
+.wtv-tv.wtv-mode-pip .wtv-screen::before { display: none; }
 .wtv-tv.wtv-mode-pip .wtv-picture { inset: 0; }
 .wtv-tv.wtv-tall.wtv-mode-pip .wtv-screen { aspect-ratio: 9 / 16; }
 .wtv-tv.wtv-mode-pip .wtv-shade { background: linear-gradient(180deg, rgba(0,0,0,0) 60%, rgba(0,0,0,.45)); }
@@ -859,7 +866,7 @@ ol.wtv-intro-steps li::marker { color: var(--wtv-text-subtle); }
 @media (min-width: 641px) and (max-width: 1000px) and (min-height: 521px) {
   /* In vw, not in the TV's own width: the theater's rows are sized from it too. */
   :root, .wtv-tv { --wtv-print-w: clamp(72px, 9.6vw, 96px); }
-  :root { --wtv-around: 14px; --wtv-bezel: 10px; --wtv-crt: 18px / 22px; --wtv-body-r: 24px; }
+  :root { --wtv-around: 14px; --wtv-bezel: 10px; --wtv-crt: 18px / 22px; }
   .wtv-theater, .wtv-tv { --wtv-panel: calc(var(--wtv-print-h) + 20px); }
   /* The picture keeps 16:9 inside the bezel: its height follows from the width the bezel and the white leave it. */
   .wtv-theater { --wtv-pic: min((100vw - 2 * (var(--wtv-around) + var(--wtv-bezel) + 1px)) * .5625, 62dvh); grid-template-columns: 1fr; grid-template-rows: calc(var(--wtv-pic) + var(--wtv-frame) + var(--wtv-panel)) minmax(0, 1fr); }
@@ -909,7 +916,7 @@ ol.wtv-intro-steps li::marker { color: var(--wtv-text-subtle); }
   .wtv-off { font-size: 15px; }
 
   /* The theater: the picture on top, the panel under it, the control room below. */
-  :root { --wtv-around: 8px; --wtv-bezel: 6px; --wtv-crt: 12px / 15px; --wtv-body-r: 18px; }
+  :root { --wtv-around: 8px; --wtv-bezel: 6px; --wtv-crt: 12px / 15px; }
   .wtv-theater { --wtv-pic: calc((100vw - 2 * (var(--wtv-around) + var(--wtv-bezel) + 1px)) * .5625); grid-template-columns: 1fr; grid-template-rows: calc(var(--wtv-pic) + var(--wtv-frame) + 54px) minmax(0, 1fr); }
   .wtv-guide-off.wtv-theater { grid-template-rows: calc(var(--wtv-pic) + var(--wtv-frame) + 54px) 0; align-content: center; }
   .wtv-guide { border-left: 0; border-top: 1px solid var(--wtv-border-subtle); }
@@ -964,7 +971,7 @@ ol.wtv-intro-steps li::marker { color: var(--wtv-text-subtle); }
 
 /* ---- phones held sideways: the picture fills the screen under the bar, the panel keeps only its keys ---- */
 @media (orientation: landscape) and (max-height: 520px) {
-  :root { --wtv-bar-h: 44px; --wtv-around: 6px; --wtv-bezel: 5px; --wtv-crt: 12px / 15px; --wtv-body-r: 16px; }
+  :root { --wtv-bar-h: 44px; --wtv-around: 6px; --wtv-bezel: 5px; --wtv-crt: 12px / 15px; }
   .wtv-theater, .wtv-guide-off.wtv-theater { grid-template-columns: 1fr; grid-template-rows: 1fr; }
   .wtv-guide { display: none; }
   .wtv-bar { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
