@@ -4,7 +4,7 @@
 // scrubbed, so "program time" is the time the episode would have played to if
 // every chapter ran its full clip: chapter n starts at n × clip length.
 
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { clipSeconds } from "../shared/show";
 
 
@@ -57,25 +57,49 @@ export function ProgramTime({ clock, total }: { clock: Clock | null; total: numb
   );
 }
 
+/** A subtitle holds at most two lines of about 42 characters, as broadcast subtitles do. */
+const CUE_MAX = 84;
+/** Past this length a cue ends at the next comma or full stop, so cues break where the voice pauses. */
+const CUE_PAUSE = 36;
+
+/** The line split into subtitle cues, each a run of words [from, to). */
+function cues(words: string[]): { from: number; to: number }[] {
+  const out: { from: number; to: number }[] = [];
+  let from = 0;
+  let length = 0;
+  words.forEach((word, i) => {
+    length += word.length + 1;
+    const pause = /[,.;:!?—–]["”']?$/.test(word);
+    if (i === words.length - 1 || length >= CUE_MAX || (pause && length >= CUE_PAUSE)) {
+      out.push({ from, to: i + 1 });
+      from = i + 1;
+      length = 0;
+    }
+  });
+  // A last cue of a word or two would only flash: it joins the one before it when they fit together.
+  const last = out[out.length - 1];
+  const before = out[out.length - 2];
+  if (last && before && last.to - last.from <= 2 && words.slice(before.from, last.to).join(" ").length <= CUE_MAX + 16) out.splice(-2, 2, { from: before.from, to: last.to });
+  return out;
+}
+
 /**
- * The narration line, followed word by word: what has been said in white, what is
- * being said in bold, what is still to come dimmed. There are no word timings from
- * the model, so the words are spread across the clip, as the planner writes lines
- * to fill it.
+ * The narration as subtitles: one cue at a time, at most two lines, centred at the
+ * foot of the picture. There are no word timings from the model, so the words are
+ * spread across the clip, as the planner writes lines to fill it, and the cue on
+ * screen is the one holding the word being said.
  */
 export function Narration({ line, clock }: { line: string; clock: Clock | null }) {
   const now = useNow(running(clock));
-  const words = line.split(/\s+/).filter(Boolean);
+  const words = useMemo(() => line.split(/\s+/).filter(Boolean), [line]);
+  const parts = useMemo(() => cues(words), [words]);
+  if (!parts.length) return null;
   const progress = clock ? intoClip(clock, now) / (clock.seconds * 0.9) : 0;
-  const reached = Math.min(words.length, Math.ceil(progress * words.length));
-  const from = Math.max(0, reached - 3);
+  const at = Math.min(words.length - 1, Math.max(0, Math.ceil(progress * words.length) - 1));
+  const cue = parts.find((c) => at < c.to) ?? parts[parts.length - 1];
   return (
-    <p className="wtv-captions">
-      <span className="wtv-cc-text">
-        <span className="wtv-said">{words.slice(0, from).join(" ")} </span>
-        <span className="wtv-saying">{words.slice(from, reached).join(" ")} </span>
-        <span className="wtv-coming">{words.slice(reached).join(" ")}</span>
-      </span>
+    <p className="wtv-captions" aria-live="off">
+      <span>{words.slice(cue.from, cue.to).join(" ")}</span>
     </p>
   );
 }

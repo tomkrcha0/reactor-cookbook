@@ -74,19 +74,17 @@ export function Intro(props: {
       <div className="wtv-intro-card" style={spot ? ({ "--wtv-spot-right": `${Math.max(12, window.innerWidth - spot.right)}px` } as React.CSSProperties) : undefined}>
         <div className="wtv-intro-pointer" aria-hidden="true" />
         {/* What Watch makes: a frame from a real episode of the Octopus article, its host holding up the
-            article's own picture, with the title and the narration as the TV prints them. */}
+            article's own picture, with the title and the subtitles as the TV sets them. */}
         <div className="wtv-intro-preview" aria-hidden="true">
           <img src="/intro-preview.jpg" alt="" width={800} height={450} />
           <span className="wtv-preview-live">
             <i /> Live
           </span>
           <span className="wtv-preview-now">
-            <span className="wtv-preview-from">Wikipedia · Octopus</span>
             <span className="wtv-preview-title">Octopus</span>
-            <span className="wtv-preview-cc">
-              This just in: eight arms, three hearts, <b>and an alibi</b> for every one.
-            </span>
+            <span className="wtv-preview-from">From Wikipedia, the free encyclopedia</span>
           </span>
+          <span className="wtv-preview-cc">This just in: eight arms, three hearts, and an alibi for every one.</span>
         </div>
 
         <div className="wtv-intro-kicker">New channel</div>

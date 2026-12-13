@@ -47,7 +47,10 @@ and the later chapters are filmed while the earlier ones play.
   the chapters for the script, the log and the credits.
 - **It plays on.** An article with more than one story is told in parts, and
   the next part plays straight on in the same session: it is planned while the
-  part before it plays.
+  part before it plays. After the article's last part the channel goes on to a
+  related article, a programme of its own, and so on until you turn it off.
+  After three articles with no touch, click or key it stops and asks whether
+  you are still watching.
 - **Every screen.** The picture takes the screen's shape. A phone or tablet
   held upright asks the model for a 9:16 picture (`setCanvas`) that fills the
   screen; a computer, or a tablet or phone held sideways, gets 16:9 edge to

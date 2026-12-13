@@ -16,6 +16,8 @@
 //   vibe_changed        the show style was picked    { vibe }
 //   next_part_joined    the next part plays straight on, in the same session  { part, vibe }
 //   next_part_started   a part starts as an episode of its own (skipped to)   { part, vibe }
+//   next_article_joined after the last part, a related article plays straight on  { vibe, serious }
+//   still_watching_asked the channel stopped after articles nobody touched      { articles }
 //   featured_watched    Watch on the Main Page
 //   remix_opened / remix_action                      { action }
 //   reactor_clicked     a "powered by Reactor" link  { placement }

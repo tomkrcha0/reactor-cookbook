@@ -106,6 +106,7 @@ Do these in order. Ask the user before step 6 (it deploys to their account).
 | The keys in the player's panel, and what is in its ☰ menu | the `.wtv-transport` block and `TvMenu` in `src/client/Episode.tsx`; "The player's panel" and "The menu" in `src/client/client.css` |
 | The pictures on the chapter thumbnails (classes named `print`) | `developStills()` and `printStill()` in `src/client/Episode.tsx`; `still()` in `src/worker/api.ts`; `stillPrompt()` in `src/shared/show.ts`; `STILL_MODEL` in `src/worker/llm.ts` |
 | How the next part plays straight on | `joinNext()` and `partOf()` in `src/client/Episode.tsx`. See "parts" in `docs/EPISODES.md`. |
+| What plays after an article's last part, and when the channel stops to ask "Are you still watching?" | `relatedArticle()` in `src/client/upnext.ts`; `joinNext()` and `UNATTENDED_ARTICLES` in `src/client/Episode.tsx`. See "parts" in `docs/EPISODES.md`. |
 | How the TV fits a screen: 9:16 or 16:9, and the computer, tablet, phone and sideways layouts | `UPRIGHT` in `src/client/Episode.tsx`; "Tablets: the computer's TV, smaller" and the sideways-phone block at the end of `src/client/client.css` |
 | The welcome card on a first visit | `src/client/Intro.tsx`; its preview frame is `public/intro-preview.jpg` |
 | Which Wikipedia parts are kept or replaced | the `HTMLRewriter` handlers in `src/worker/wiki.ts` |

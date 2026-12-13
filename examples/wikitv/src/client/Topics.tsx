@@ -14,8 +14,8 @@ type Page = { title: string; missing?: boolean; thumbnail?: { source: string }; 
  * API, from the browser. In another language the same request asks for each
  * article's title there, and a topic that language has no article on is left out.
  */
-async function pickTopics(lang: string, vibe: Vibe, except: string): Promise<Topic[]> {
-  const titles = TOPICS.filter((t) => t !== except)
+async function pickTopics(lang: string, vibe: Vibe, except: string[]): Promise<Topic[]> {
+  const titles = TOPICS.filter((t) => !except.includes(t))
     .map((t) => ({ t, at: Math.random() }))
     .sort((a, b) => a.at - b.at)
     .slice(0, ASKED)
@@ -36,19 +36,21 @@ async function pickTopics(lang: string, vibe: Vibe, except: string): Promise<Top
 }
 
 /** The end card's gallery: what to watch next. Nothing is shown until the pictures' addresses arrive, or if they never do. */
-export function Topics({ lang, vibe, except }: { lang: string; vibe: Vibe; except: string }) {
+export function Topics({ lang, vibe, except, heading = "What to watch next" }: { lang: string; vibe: Vibe; except: string[]; heading?: string }) {
   const [topics, setTopics] = useState<Topic[]>([]);
+  // Asked once per card: `except` is a new array on every render.
+  const skip = except.join("|");
   useEffect(() => {
     let wanted = true;
-    pickTopics(lang, vibe, except).then((t) => wanted && setTopics(t), () => {});
+    pickTopics(lang, vibe, skip.split("|")).then((t) => wanted && setTopics(t), () => {});
     return () => {
       wanted = false;
     };
-  }, [lang, vibe, except]);
+  }, [lang, vibe, skip]);
   if (!topics.length) return null;
   return (
     <section className="wtv-topics-box" aria-labelledby="wtv-topics-title">
-      <h3 id="wtv-topics-title">What to watch next</h3>
+      <h3 id="wtv-topics-title">{heading}</h3>
       <div className="wtv-topics">
         {topics.map((t) => (
           <a key={t.href} className="wtv-print" href={t.href} title={`Watch ${t.title}`}>

@@ -121,6 +121,30 @@ through `joins`). `/api/plan` plans a later part from part 1's list: it is
 told the story to tell, and what the earlier parts told, so it repeats none
 of it.
 
+After an article's last part the channel goes on to another article, in the
+same session, so an episode never ends on its own. As the last part goes on
+air, `joinNext()` picks a related article (`relatedArticle()` in
+`src/client/upnext.ts`): Wikipedia's own "more like this" search, from the
+browser, in the article's language. That search alone runs narrow fast (from
+Octopus to one deep-sea species after another), so of its matches the channel
+takes one of the three most read that week, preferring one with a lead
+picture, and never one already on or whose title holds another's. The article
+is planned as part 1 and joins on like a part, but as a programme of its own:
+its own show name, host and voice, with its planner told it opens a show (no
+`joins.before`). Its first chapter is a cut, and from there the host catcher
+looks for the new host's face (`castHost()`). Its later parts join on as any
+article's do. The title over the picture and the control room follow the
+programme on air. The page under the TV stays the first article, so read
+along highlights sections for that article's chapters only.
+
+It stops on its own in two cases, so a forgotten tab doesn't spend the
+account's credits all night: after `UNATTENDED_ARTICLES` (3) articles with no
+touch, click or key, and when the tab is out of sight as the next article is
+picked. The end card then asks "Are you still watching?", with the article it
+would have gone on to as its main button. The end card's first question is
+always that one, "Watch next" or "Keep watching", with "Back to the article"
+beside it. Other topics, the link to share and Download come below.
+
 The planner is told to think like someone who makes short videos for a living:
 find the hook, open on it, tell the article as a story with a set-up, a build,
 a turn and a payoff, skip what is dry however much room the article gives it,
