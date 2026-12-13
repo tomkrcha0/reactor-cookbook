@@ -60,7 +60,7 @@ const print = (p: Pick, i: number) => `
         ${p.about ? `<p>${esc(p.about)}</p>` : ""}
       </li>`;
 
-export async function home(dev: boolean): Promise<Response> {
+export async function home(url: URL, dev: boolean): Promise<Response> {
   const shown = await lineup();
   const client = dev ? "/src/client/main.tsx" : "/assets/wtv-client.js";
   const about = "Any Wikipedia article as a short TV episode, filmed live while you watch.";
@@ -74,6 +74,11 @@ export async function home(dev: boolean): Promise<Response> {
 <meta name="description" content="${about}">
 <meta property="og:title" content="${APP.station}">
 <meta property="og:description" content="${about}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="${url.origin}/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>body{margin:0;background:#140f10}.wtv-home{visibility:hidden}</style>
 <noscript><style>.wtv-home{visibility:visible;color:#fff7ea;font-family:system-ui,sans-serif}.wtv-home a{color:inherit}.wtv-home img,.wtv-home svg{max-width:160px}</style></noscript>

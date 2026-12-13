@@ -65,6 +65,10 @@ export async function proxyWiki(req: Request, url: URL, dev: boolean, analytics:
       },
     })
     .on('meta[property="og:title"]', { element: (el) => void el.setAttribute("content", titled(el.getAttribute("content") ?? "")) })
+    // A shared link shows the article's picture inside the station's frame (card() in api.ts), at a link preview's size.
+    .on('meta[property="og:image"]', { element: (el) => void el.setAttribute("content", `${url.origin}/api/card?src=${encodeURIComponent((el.getAttribute("content") ?? "").split("?")[0])}`) })
+    .on('meta[property="og:image:width"]', { element: (el) => void el.setAttribute("content", "1200") })
+    .on('meta[property="og:image:height"]', { element: (el) => void el.setAttribute("content", "630") })
     .on("head", {
       element(el) {
         el.append(headTags(dev), { html: true });
@@ -221,6 +225,7 @@ function withLang(href: string, lang: string): string {
 function headTags(dev: boolean): string {
   const client = dev ? "/src/client/main.tsx" : "/assets/wtv-client.js";
   return `<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   #wtv-page{padding-top:var(--wtv-bar-h,48px)}
   body.wtv-direct{background:#140f10}

@@ -1,5 +1,5 @@
 import { analyticsConfig, ingest } from "./analytics";
-import { director, face, guard, image, languages, plan, script, still, token } from "./api";
+import { card, director, face, guard, image, languages, plan, script, still, token } from "./api";
 import { cleanLang } from "./article";
 import { home } from "./home";
 import { proxyWiki } from "./wiki";
@@ -21,11 +21,12 @@ export default {
       return proxyWiki(req, url, import.meta.env.DEV, analyticsConfig(env));
     }
     // The site opens on its home page: ten articles worth watching, and a search for any other.
-    if (pathname === "/") return home(import.meta.env.DEV);
+    if (pathname === "/") return home(url, import.meta.env.DEV);
     if (pathname === "/wiki") return Response.redirect(new URL(`/wiki/Main_Page${url.search}`, url).toString(), 302);
     if (pathname === "/api/token") return token(req, env);
     if (pathname === "/api/languages") return languages(url);
     if (pathname === "/api/image") return image(url);
+    if (pathname === "/api/card") return card(req, url, env, ctx);
     // The routes that run a language model: only for this site's own pages, and not without limit.
     if (pathname.startsWith("/api/") && req.method === "POST") {
       const refused = await guard(req, url, env);

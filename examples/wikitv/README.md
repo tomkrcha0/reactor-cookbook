@@ -54,7 +54,7 @@ and the later chapters are filmed while the earlier ones play.
   small WikiTV mark in the corner. The browser records it while it plays, so
   it is ready at once; nothing is uploaded.
 - **What to watch next.** The end card lays out five prints, picked at random
-  from a list of a hundred curious topics. Each starts that article's episode.
+  from a list of about 140 curious and funny topics. Each starts that article's episode.
 - **Share it.** The end card shows the link to the episode: whoever opens it
   gets the article filmed again for them. On a computer, 🔗 Copy link copies it.
   On a phone or tablet, 📤 Share opens the device's own share sheet (Messages,
@@ -227,7 +227,7 @@ the prompts, the timings, and how to use another source than Wikipedia.
 | `src/shared/config.ts` | Name, links and pacing: what a copy changes first. |
 | `src/shared/mark.ts` | The station mark, for the bar, the header logo and the recording. |
 | `src/shared/show.ts` | Show styles, the planner and director prompts, and the prompt assembly. |
-| `src/shared/topics.ts` | A hundred articles worth watching, for the home page and the end card. |
+| `src/shared/topics.ts` | About 140 articles worth watching, wonders and funny curiosities, for the home page and the end card. |
 | `src/shared/schemas.ts` | The formats the language models answer in (zod). Only the Worker imports it. |
 | `src/worker/index.ts` | The Worker's routes. |
 | `src/worker/wiki.ts` | The Wikipedia proxy. |

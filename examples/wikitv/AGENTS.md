@@ -99,6 +99,7 @@ Do these in order. Ask the user before step 6 (it deploys to their account).
 | The downloaded file or its watermark | `src/client/recorder.ts` (`drawBug()` draws the mark) |
 | Pause and Play | `src/client/timeshift.ts`, and `pause()` / `play()` in `src/client/Episode.tsx` |
 | The topics offered on the home page and the end card | `TOPICS` in `src/shared/topics.ts`: exact titles of English articles that have a lead picture |
+| The picture a shared link shows | The home page: `public/og.jpg`. An article: its own picture under `public/og-frame.png`, laid over it by `card()` in `src/worker/api.ts` with Cloudflare Images (the `IMAGES` binding in `wrangler.jsonc`); the tags are set in `src/worker/wiki.ts` and `src/worker/home.ts` |
 | The home page | `src/worker/home.ts` (the page and how each visit's ten are picked); "The home page" in `src/client/client.css` |
 | How the episode is shared, or the words sent with the link | `src/client/Share.tsx` (`ShareLink`, `POST`) |
 | The look of the bar, TV, chapter prints and control room | `src/client/client.css` (all classes start with `wtv-`) |

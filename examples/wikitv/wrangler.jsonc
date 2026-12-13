@@ -7,7 +7,7 @@
   "assets": {
     "binding": "ASSETS",
     "not_found_handling": "none",
-    // The root (→ Wikipedia's Main Page), Wikipedia pages and search, our API and the analytics proxy go through the Worker;
+    // The root (the home page), Wikipedia pages and search, our API and the analytics proxy go through the Worker;
     // everything else (landing page, client bundle) is served as static assets.
     "run_worker_first": ["/", "/wiki/*", "/w/*", "/api/*", "/ingest/*"]
   },
@@ -18,6 +18,11 @@
   // (see cached() in src/worker/api.ts). With no id here, `wrangler deploy` creates
   // the store on your account the first time; local dev keeps its own on disk.
   "kv_namespaces": [{ "binding": "EPISODES" }],
+  // Cloudflare Images, for the picture a shared article shows: the article's own picture with the
+  // station's frame laid over it (see card() in src/worker/api.ts). Without Images on the account
+  // the shared picture is the article's own, unframed. Local dev calls it remotely, like Workers AI:
+  // the local stand-in resizes a picture but does not draw the frame.
+  "images": { "binding": "IMAGES", "remote": true },
   "ratelimits": [
     // Each token can open one GPU session; cap how fast one IP can mint them.
     { "name": "TOKEN_LIMIT", "namespace_id": "4201", "simple": { "limit": 6, "period": 60 } },

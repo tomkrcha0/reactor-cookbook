@@ -382,6 +382,40 @@ export async function image(url: URL): Promise<Response> {
   return new Response(res.body, { headers: { "content-type": type, "cache-control": "public, max-age=86400" } });
 }
 
+/** The size link previews ask for. */
+const CARD = { width: 1200, height: 630 };
+
+/**
+ * The picture a shared article shows: the article's own picture, cut to a link preview's shape, with
+ * the station's frame (public/og-frame.png: the name and a play key over a dark foot) laid over it.
+ * Made once per picture and kept in Cloudflare's cache for a week. If it can't be made (no Images on
+ * the account, a picture Images can't read), the answer is the article's picture as it is.
+ */
+export async function card(req: Request, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const src = url.searchParams.get("src") ?? "";
+  if (!/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(src)) return new Response("Not a Wikimedia image.", { status: 400 });
+  const key = new Request(url.toString());
+  const kept = await caches.default.match(key);
+  if (kept) return kept;
+  try {
+    const [picture, frame] = await Promise.all([
+      fetch(src, { headers: { "User-Agent": UA }, cf: { cacheTtl: 86400, cacheEverything: true } }),
+      env.ASSETS.fetch(new URL("/og-frame.png", url)),
+    ]);
+    if (!picture.ok || !picture.body || !frame.ok || !frame.body) throw new Error(`picture ${picture.status}, frame ${frame.status}`);
+    const made = await env.IMAGES.input(picture.body)
+      .transform({ ...CARD, fit: "cover" })
+      .draw(frame.body)
+      .output({ format: "image/jpeg", quality: 85 });
+    const res = new Response(made.image(), { headers: { "content-type": made.contentType(), "cache-control": "public, max-age=604800" } });
+    ctx.waitUntil(caches.default.put(key, res.clone()));
+    return res;
+  } catch (error) {
+    console.warn("share card not made, sending the picture itself:", src, error instanceof Error ? error.message : error);
+    return Response.redirect(src, 302);
+  }
+}
+
 /** Model for the picture check: a quick yes/no, so the fast model is enough. */
 const PICTURE_CHECK_MODEL = "google/gemini-3.5-flash-lite";
 /** How long the plan waits, after the planner, for picture checks still running. */
