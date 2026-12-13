@@ -147,7 +147,7 @@ export async function home(url: URL, dev: boolean): Promise<Response> {
 <body>
 <div class="wtv-home">
   <header class="wtv-home-header">
-    <a class="wtv-home-logo" href="/" aria-label="${APP.station} home">${markSvg('class="wtv-mark"')}<span class="wtv-home-logo-text"><span class="wtv-home-word">${APP.station}</span><span class="wtv-home-tag">The free encyclopedia, now on TV</span></span></a>
+    <a class="wtv-home-logo" href="/" aria-label="${APP.station} home">${markSvg('class="wtv-mark"')}<span class="wtv-home-logo-text"><span class="wtv-home-word">${APP.station}</span><span class="wtv-home-tag">Wikipedia, now on TV</span></span></a>
     <form class="wtv-home-search" action="/w/index.php" method="get" role="search">
       <span class="wtv-home-search-field">
         <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12.2 13.6a7 7 0 1 1 1.4-1.4l5.4 5.4-1.4 1.4zM3 8a5 5 0 1 0 10 0A5 5 0 0 0 3 8"/></svg>

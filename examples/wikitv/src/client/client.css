@@ -69,8 +69,9 @@
 .wtv-wiki-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--wtv-text); }
 .wtv-wiki-logo .wtv-mark { display: block; flex: none; width: auto; height: 24px; }
 .wtv-wiki-logo-text { display: flex; flex-direction: column; line-height: 1.1; }
-.wtv-wiki-logo-word { font: 400 23px/1.05 var(--wtv-serif); color: var(--wtv-heading); }
-.wtv-wiki-logo-tag { font: 400 12.5px/1.3 var(--wtv-serif); color: var(--wtv-text-subtle); }
+/* Two short lines, as Wikipedia's wordmark is: the name, and the tag line on one line under it. */
+.wtv-wiki-logo-word { font: 400 26px/1 var(--wtv-serif); color: var(--wtv-heading); }
+.wtv-wiki-logo-tag { margin-top: 2px; font: 400 12.5px/1.2 var(--wtv-serif); color: var(--wtv-text-subtle); white-space: nowrap; }
 .mw-logo:hover .wtv-wiki-logo-word { text-decoration: none; }
 .wtv-wiki-logo-mobile { gap: 8px; }
 .wtv-wiki-logo-mobile .wtv-mark { height: 15px; }
@@ -960,8 +961,8 @@ ol.wtv-intro-steps li::marker { color: var(--wtv-text-subtle); }
 .wtv-home a.wtv-home-logo { display: inline-flex; align-items: center; gap: 10px; flex: none; color: var(--wtv-text); text-decoration: none; }
 .wtv-home-logo .wtv-mark { height: 28px; }
 .wtv-home-logo-text { display: flex; flex-direction: column; line-height: 1.1; }
-.wtv-home-word { font: 400 25px/1.05 var(--wtv-serif); color: var(--wtv-heading); }
-.wtv-home-tag { font: 13px/1.3 var(--wtv-serif); color: var(--wtv-text-subtle); }
+.wtv-home-word { font: 400 28px/1 var(--wtv-serif); color: var(--wtv-heading); }
+.wtv-home-tag { margin-top: 2px; font: 13px/1.2 var(--wtv-serif); color: var(--wtv-text-subtle); white-space: nowrap; }
 .wtv-home-search { flex: 1 1 auto; max-width: 520px; display: flex; min-width: 0; }
 .wtv-home-search-field { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
 .wtv-home-search-field svg { position: absolute; left: 8px; color: var(--wtv-text-placeholder); pointer-events: none; }

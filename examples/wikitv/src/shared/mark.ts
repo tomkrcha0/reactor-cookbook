@@ -1,4 +1,4 @@
-// The station mark: five signal lines that dip into a W, drawn for Television.wiki.
+// The station mark: five signal lines that dip into a W, drawn for WikiTV.
 // Shared by the bar (src/client/App.tsx), the header logo the Worker writes into
 // Wikipedia's page (src/worker/wiki.ts) and the watermark on a downloaded
 // episode (src/client/recorder.ts). public/favicon.svg is the same drawing.

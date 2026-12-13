@@ -236,8 +236,8 @@ function headTags(dev: boolean): string {
   .wtv-wiki-logo-mobile{gap:8px}
   .wtv-wiki-logo-mobile .wtv-mark{height:15px}
   .wtv-wiki-logo-text{display:flex;flex-direction:column;line-height:1.1}
-  .wtv-wiki-logo-word{font:400 23px/1.05 "Linux Libertine","Georgia","Times",serif;color:#000}
-  .wtv-wiki-logo-tag{font:400 12.5px/1.3 "Linux Libertine","Georgia","Times",serif;color:#54595d}
+  .wtv-wiki-logo-word{font:400 26px/1 "Linux Libertine","Georgia","Times",serif;color:#000}
+  .wtv-wiki-logo-tag{margin-top:2px;font:400 12.5px/1.2 "Linux Libertine","Georgia","Times",serif;color:#54595d;white-space:nowrap}
 </style>
 <script type="module" src="${client}"></script>`;
 }
@@ -262,4 +262,4 @@ function titled(title: string): string {
 }
 
 // The header logo slot, sized like Wikipedia's wordmark: the station mark, the name, and the tag line.
-const LOGO = `<span class="wtv-wiki-logo" aria-label="${APP.station}">${markSvg('class="wtv-mark"')}<span class="wtv-wiki-logo-text"><span class="wtv-wiki-logo-word">${APP.station}</span><span class="wtv-wiki-logo-tag">The free encyclopedia, now on TV</span></span></span>`;
+const LOGO = `<span class="wtv-wiki-logo" aria-label="${APP.station}">${markSvg('class="wtv-mark"')}<span class="wtv-wiki-logo-text"><span class="wtv-wiki-logo-word">${APP.station}</span><span class="wtv-wiki-logo-tag">Wikipedia, now on TV</span></span></span>`;
