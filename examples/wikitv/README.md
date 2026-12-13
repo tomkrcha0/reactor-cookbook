@@ -26,9 +26,10 @@ and the later chapters are filmed while the earlier ones play.
   Codex, Wikimedia's design system: white and light grey panels with grey
   borders, headings in Wikipedia's serif with a rule under them, links and the
   main action in Wikipedia's blue, and no web fonts. The home page is laid out
-  like Wikipedia's Main Page, and on the TV the article's name sits over the
-  picture the way Wikipedia heads an article: "From Wikipedia, the free
-  encyclopedia".
+  like Wikipedia's Main Page. The TV is a light grey set on the white page, its
+  screen's corners rounded like an old CRT's, and the article's name sits over
+  the picture the way Wikipedia heads an article: "From Wikipedia, the free
+  encyclopedia". The narration runs along the bottom as subtitles.
 - **Press Watch.** While the episode is planned, the page turns into an old TV
   tuning in a weak channel: light snow and wavering rows that clear as the
   tuner homes in, until it locks on. Then the page shrinks into a TV and the episode

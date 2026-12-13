@@ -48,6 +48,11 @@ export function hidePageBehind(after = 900) {
 }
 
 /** The transform that maps the full-viewport page onto a screen rectangle, cropping like object-fit: cover. */
+/** The screen's own corner, so the page lands in it exactly: the picture's corners are rounded like a CRT's. */
+function cornerOf(el: HTMLElement): number {
+  return parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+}
+
 function fit(rect: DOMRect, radius: number) {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -82,7 +87,7 @@ export async function pageIntoScreen(screen: HTMLElement) {
   const p = page();
   freezePage();
   p.classList.add("wtv-in-tv");
-  const end = fit(restingRect(screen), 14);
+  const end = fit(restingRect(screen), cornerOf(screen));
   // Served out of sight (see wtv-direct in wiki.ts): there is no page on screen to shrink.
   const direct = document.body.classList.contains("wtv-direct");
   if (!reduced() && !direct) {
@@ -116,7 +121,7 @@ export async function pageOutOfScreen(screen: HTMLElement, scrollTo?: number) {
   p.classList.remove("wtv-hidden");
   p.classList.add("wtv-in-tv");
   p.scrollTop = scrollTo ?? frozenAt;
-  const start = fit(restingRect(screen), 14);
+  const start = fit(restingRect(screen), cornerOf(screen));
   if (!reduced()) {
     await p.animate(
       [

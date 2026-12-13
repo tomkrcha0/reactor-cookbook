@@ -52,6 +52,14 @@
   --wtv-subtitle: 0 0 2px rgba(0,0,0,.9), 0 1px 3px rgba(0,0,0,.75), 0 2px 14px rgba(0,0,0,.45);
   /* The control room's width beside the picture on a wide screen. */
   --wtv-guide-w: min(420px, 34vw);
+  /* The TV's body: white page around it, the bezel's width, and the picture's corners, rounded like a CRT's tube
+     (a little more down the sides than across the top). Phones and tablets set smaller ones below. */
+  --wtv-around: 18px;
+  --wtv-bezel: 13px;
+  --wtv-crt: 22px / 26px;
+  --wtv-body-r: 30px;
+  /* How much taller the bezel and the white above it make the TV than its picture, for the layouts that size it. */
+  --wtv-frame: calc(var(--wtv-around) + 2 * var(--wtv-bezel) + 2px);
 }
 
 /* ---- the page itself ---- */
@@ -211,7 +219,7 @@ button.wtv-fork:focus-visible, a.wtv-powered:focus-visible { outline: 2px solid 
    Watch turns the window into a Wikipedia page whose content is a TV: the bar
    stays at the top, the picture fills the rest with the player's white panel
    under it, and the control room is a white column on the right. */
-.wtv-backdrop { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0; transition: opacity .6s ease .1s; background: var(--wtv-bg-subtle); }
+.wtv-backdrop { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0; transition: opacity .6s ease .1s; background: var(--wtv-bg); }
 .wtv-backdrop.wtv-mode-opening, .wtv-backdrop.wtv-mode-theater { opacity: 1; pointer-events: auto; }
 .wtv-backdrop.wtv-mode-closing { transition-delay: .35s; }
 
@@ -335,8 +343,19 @@ ol.wtv-chapters { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-beha
 .wtv-tv.wtv-mode-theater, .wtv-tv.wtv-mode-pip { opacity: 1; pointer-events: auto; }
 .wtv-tv.wtv-mode-theater { z-index: 61; }
 .wtv-tv.wtv-mode-closing { opacity: 0; transition-delay: .3s; }
-.wtv-screen { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--wtv-screen); }
-.wtv-picture { position: absolute; inset: 0; transform-origin: 50% 50%; }
+/* The TV's body: a light grey bezel in Wikipedia's greys, lit from above with a flat gradient, on the white page. */
+.wtv-screen {
+  position: relative; flex: 1; min-height: 0; margin: var(--wtv-around) var(--wtv-around) 0; border: 1px solid var(--wtv-border-subtle); border-radius: var(--wtv-body-r);
+  background: linear-gradient(180deg, var(--wtv-bg-subtle), var(--wtv-bg-interactive)); box-shadow: inset 0 1px 0 #fff;
+}
+/* The screen, set into the bezel: dark, its corners rounded like a CRT's. */
+.wtv-picture { position: absolute; inset: var(--wtv-bezel); overflow: hidden; border-radius: var(--wtv-crt); background: var(--wtv-screen); transform-origin: 50% 50%; }
+/* The glass: a grey edge where it meets the bezel, the dark of the tube at its rim, and a faint reflection at the top left. */
+.wtv-picture::after {
+  content: ""; position: absolute; inset: 0; z-index: 9; pointer-events: none; border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--wtv-border), inset 0 0 28px rgba(0,0,0,.42);
+  background: radial-gradient(55% 40% at 16% 6%, rgba(255,255,255,.08), rgba(255,255,255,0) 70%);
+}
 /* The video's box is the whole picture, as large as it must be to cover the screen, and the screen crops it. With object-fit alone the
    picture is cropped inside the video's own box, and then it cannot glide across when the screen changes width (see glide() in transitions.ts).
    The view sets its own width and height inline, hence !important. */
@@ -429,7 +448,7 @@ h1.wtv-now-title {
    Under the picture, white, with a grey rule at its top: pause and the volume on
    its left, the chapters as thumbnails in the middle, and the menu and the off
    key on its right. */
-.wtv-tv-controls { position: relative; z-index: 7; flex: none; box-sizing: border-box; padding: 8px 12px; background: var(--wtv-bg); box-shadow: inset 0 1px 0 var(--wtv-border-subtle); }
+.wtv-tv-controls { position: relative; z-index: 7; flex: none; box-sizing: border-box; padding: 10px var(--wtv-around); background: var(--wtv-bg); }
 .wtv-transport { position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; }
 .wtv-transport-left, .wtv-transport-right { position: relative; z-index: 1; flex: none; display: flex; align-items: center; gap: 6px; }
 .wtv-transport-right { margin-left: auto; }
@@ -664,7 +683,9 @@ ul.wtv-steps li.doing { color: var(--wtv-text); font-weight: 700; }
 
 /* ---- read along: a small player in the corner, over the article ---- */
 .wtv-tv.wtv-mode-pip { padding: 4px; border-radius: var(--wtv-radius); background: var(--wtv-bg); border: 1px solid var(--wtv-border); box-shadow: var(--wtv-shadow); }
-.wtv-tv.wtv-mode-pip .wtv-screen { flex: none; aspect-ratio: 16 / 9; }
+.wtv-tv.wtv-mode-pip { --wtv-crt: 12px / 14px; }
+.wtv-tv.wtv-mode-pip .wtv-screen { flex: none; aspect-ratio: 16 / 9; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.wtv-tv.wtv-mode-pip .wtv-picture { inset: 0; }
 .wtv-tv.wtv-tall.wtv-mode-pip .wtv-screen { aspect-ratio: 9 / 16; }
 .wtv-tv.wtv-mode-pip .wtv-shade { background: linear-gradient(180deg, rgba(0,0,0,0) 60%, rgba(0,0,0,.45)); }
 .wtv-tv.wtv-mode-pip .wtv-now, .wtv-tv.wtv-mode-pip .wtv-prints { display: none; }
@@ -827,9 +848,11 @@ ol.wtv-intro-steps li::marker { color: var(--wtv-text-subtle); }
 @media (min-width: 641px) and (max-width: 1000px) and (min-height: 521px) {
   /* In vw, not in the TV's own width: the theater's rows are sized from it too. */
   :root, .wtv-tv { --wtv-print-w: clamp(72px, 9.6vw, 96px); }
-  .wtv-theater, .wtv-tv { --wtv-panel: calc(var(--wtv-print-h) + 16px); }
-  .wtv-theater { grid-template-columns: 1fr; grid-template-rows: calc(min(56.25vw, 62dvh) + var(--wtv-panel)) minmax(0, 1fr); }
-  .wtv-guide-off.wtv-theater { grid-template-rows: calc(min(56.25vw, 62dvh) + var(--wtv-panel)) 0; align-content: center; }
+  :root { --wtv-around: 14px; --wtv-bezel: 10px; --wtv-crt: 18px / 22px; --wtv-body-r: 24px; }
+  .wtv-theater, .wtv-tv { --wtv-panel: calc(var(--wtv-print-h) + 20px); }
+  /* The picture keeps 16:9 inside the bezel: its height follows from the width the bezel and the white leave it. */
+  .wtv-theater { --wtv-pic: min((100vw - 2 * (var(--wtv-around) + var(--wtv-bezel) + 1px)) * .5625, 62dvh); grid-template-columns: 1fr; grid-template-rows: calc(var(--wtv-pic) + var(--wtv-frame) + var(--wtv-panel)) minmax(0, 1fr); }
+  .wtv-guide-off.wtv-theater { grid-template-rows: calc(var(--wtv-pic) + var(--wtv-frame) + var(--wtv-panel)) 0; align-content: center; }
   .wtv-tv-controls { height: var(--wtv-panel); }
   .wtv-guide { border-left: 0; border-top: 1px solid var(--wtv-border-subtle); }
   h1.wtv-now-title { font-size: clamp(20px, 3.4cqw, 30px); }
@@ -875,10 +898,11 @@ ol.wtv-intro-steps li::marker { color: var(--wtv-text-subtle); }
   .wtv-off { font-size: 15px; }
 
   /* The theater: the picture on top, the panel under it, the control room below. */
-  .wtv-theater { grid-template-columns: 1fr; grid-template-rows: calc(56.25vw + 54px) minmax(0, 1fr); }
-  .wtv-guide-off.wtv-theater { grid-template-rows: calc(56.25vw + 54px) 0; align-content: center; }
+  :root { --wtv-around: 8px; --wtv-bezel: 6px; --wtv-crt: 12px / 15px; --wtv-body-r: 18px; }
+  .wtv-theater { --wtv-pic: calc((100vw - 2 * (var(--wtv-around) + var(--wtv-bezel) + 1px)) * .5625); grid-template-columns: 1fr; grid-template-rows: calc(var(--wtv-pic) + var(--wtv-frame) + 54px) minmax(0, 1fr); }
+  .wtv-guide-off.wtv-theater { grid-template-rows: calc(var(--wtv-pic) + var(--wtv-frame) + 54px) 0; align-content: center; }
   .wtv-guide { border-left: 0; border-top: 1px solid var(--wtv-border-subtle); }
-  .wtv-tv-controls { padding: 6px max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left)); }
+  .wtv-tv-controls { padding: 6px max(var(--wtv-around), env(safe-area-inset-right)) 6px max(var(--wtv-around), env(safe-area-inset-left)); }
   .wtv-transport { gap: 6px; min-height: 42px; }
   .wtv-transport-left, .wtv-transport-right { gap: 2px; }
   .wtv-volume input { display: none; }
@@ -929,12 +953,12 @@ ol.wtv-intro-steps li::marker { color: var(--wtv-text-subtle); }
 
 /* ---- phones held sideways: the picture fills the screen under the bar, the panel keeps only its keys ---- */
 @media (orientation: landscape) and (max-height: 520px) {
-  :root { --wtv-bar-h: 44px; }
+  :root { --wtv-bar-h: 44px; --wtv-around: 6px; --wtv-bezel: 5px; --wtv-crt: 12px / 15px; --wtv-body-r: 16px; }
   .wtv-theater, .wtv-guide-off.wtv-theater { grid-template-columns: 1fr; grid-template-rows: 1fr; }
   .wtv-guide { display: none; }
   .wtv-bar { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
   .wtv-prints { display: none; }
-  .wtv-tv-controls { padding: 4px max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left)); }
+  .wtv-tv-controls { padding: 4px max(var(--wtv-around), env(safe-area-inset-right)) 4px max(var(--wtv-around), env(safe-area-inset-left)); }
   .wtv-transport { min-height: 40px; }
   .wtv-volume input { display: none; }
   .wtv-key-main { width: 38px; height: 38px; }

@@ -1362,17 +1362,16 @@ function Episode(props: {
       </div>
 
       <div ref={tvRef} className={`wtv-tv wtv-mode-${mode}${paused ? " wtv-paused" : ""}${tall ? " wtv-tall" : ""}${stripOpen ? "" : " wtv-strip-hidden"}`}>
-        <div
-          className="wtv-screen"
-          ref={(el) => {
-            screenEl.current = el;
-            props.screenRef(el);
-          }}
-        >
+        {/* The TV's body: a light grey bezel around the picture, shaped like a CRT's screen. */}
+        <div className="wtv-screen" ref={screenEl}>
           {/* Upright on a phone, a tap on the picture puts the prints away, and a second tap brings them back. */}
           <div
             className="wtv-picture"
-            ref={pictureEl}
+            ref={(el) => {
+              pictureEl.current = el;
+              // The page shrinks into the picture itself, inside the bezel (pageIntoScreen in transitions.ts).
+              props.screenRef(el);
+            }}
             onClick={(e) => {
               if (!tall || (e.target as Element).closest("a, button")) return;
               setTapHint(false);
