@@ -64,7 +64,7 @@ export async function home(url: URL, dev: boolean): Promise<Response> {
   const shown = await lineup();
   const client = dev ? "/src/client/main.tsx" : "/assets/wtv-client.js";
   const about = "Any Wikipedia article as a short TV episode, filmed live while you watch.";
-  // Until the script brings the styles, the page is the TV's dark and nothing else. Without scripts it is shown as it is.
+  // Until the script brings the styles, the page is plain white and nothing else. Without scripts it is shown as it is.
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -80,8 +80,8 @@ export async function home(url: URL, dev: boolean): Promise<Response> {
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<style>body{margin:0;background:#140f10}.wtv-home{visibility:hidden}</style>
-<noscript><style>.wtv-home{visibility:visible;color:#fff7ea;font-family:system-ui,sans-serif}.wtv-home a{color:inherit}.wtv-home img,.wtv-home svg{max-width:160px}</style></noscript>
+<style>body{margin:0;background:#fff}.wtv-home{visibility:hidden}</style>
+<noscript><style>.wtv-home{visibility:visible;color:#202122;font-family:system-ui,sans-serif}.wtv-home a{color:inherit}.wtv-home img,.wtv-home svg{max-width:160px}</style></noscript>
 <script type="module" src="${client}"></script>
 </head>
 <body>
