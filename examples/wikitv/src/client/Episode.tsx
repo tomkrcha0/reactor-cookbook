@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { PikaH3FlexMainVideoView, PikaH3FlexProvider, usePikaH3Flex, usePikaH3FlexMessage, usePikaH3FlexTrack } from "@reactor-models/pika-h3-flex";
-import { applyScript, clipSeconds, musicBed, spokenLine, type ScriptEdit, type ClipFormat, type MusicCue, type PageData, type PlanResponse, type PlannedChapter, type Vibe } from "../shared/show";
+import { applyScript, assemblePrompt, clipSeconds, type ScriptEdit, type ClipFormat, type MusicCue, type PageData, type PlanResponse, type PlannedChapter, type Vibe } from "../shared/show";
 import { Static } from "./Static";
 import { MakeYourOwn, PoweredBy } from "./PoweredBy";
 import { Icon, type IconName } from "./icons";
@@ -619,12 +619,16 @@ function Episode(props: {
         say(`${n === 1 ? `next   "${article.title}"` : `part ${n}`}: ${data.error ?? "no plan"}`);
         return false;
       }
-      // Another article is another programme; a part of the same one keeps its name and the host's voice.
+      // Another article is another programme. Later parts keep the same show's name, look and voice.
       const fresh = n === 1;
       const serious = fresh ? Boolean(data.serious) : last.serious;
       const edit = await editScript(data.plan, { n, article, serious });
       if (unmounted.current || over.current) return false;
-      const plan: Plan = { ...data.plan, ...(fresh ? {} : { show: last.plan.show, voice: last.plan.voice }), chapters: edit ? applyScript(data.plan.chapters, edit) : data.plan.chapters };
+      const plan: Plan = {
+        ...data.plan,
+        ...(fresh ? {} : { show: last.plan.show, look: last.plan.look, voice: last.plan.voice }),
+        chapters: edit ? applyScript(data.plan.chapters, edit) : data.plan.chapters,
+      };
       parts.current = [...parts.current, { n, plan, start: planRef.current!.chapters.length, article, serious }];
       const all = runningOrder();
       planRef.current = all;
@@ -669,8 +673,11 @@ function Episode(props: {
     const { part, local } = partOf(index);
     const p = part.plan;
     const chapter = p.chapters[local];
-    // Another article's programme starts here: look for its own host from now on.
-    if (local === 0 && part.n === 1 && part.start > 0 && hostFor.current !== part.start) castHost(p, part.start);
+    // A new programme starts with its own cast and no shots from the previous article.
+    if (local === 0 && part.n === 1 && part.start > 0 && hostFor.current !== part.start) {
+      recent.current = [];
+      castHost(p, part.start);
+    }
     setState(index, "writing");
     // A chapter that continues the same shot carries the last clip's tail; a cut starts fresh.
     const from = !chapter.cut && local > 0 ? tip.current : null;
@@ -875,7 +882,7 @@ function Episode(props: {
     const m = latest.current.model;
     const { plan: p, chapter } = next;
     const t0 = performance.now();
-    const params: Record<string, unknown> = { prompt: next.text, seconds: clipSeconds(chapter.line) };
+    let params: Record<string, unknown> = { prompt: next.text, seconds: clipSeconds(chapter.line) };
     if (next.format.kind === "ref2va") {
       // The host first (<Picture 1>), then the article picture.
       const images: FileRef[] = next.host ? [next.host] : [];
@@ -899,13 +906,13 @@ function Episode(props: {
       }
     }
     let reply = await m.enqueue(params as Parameters<Model["enqueue"]>[0]).catch(() => undefined);
-    let record = describeSent(params);
     if (!reply) {
       say(`enqueue refused for ch${next.index + 1}; retrying as a plain clip`);
       const plain = { prompt: fallbackPrompt(chapter, p, { kind: "t2va" }, page.lang), seconds: clipSeconds(chapter.line) };
       reply = await m.enqueue(plain).catch(() => undefined);
-      record = describeSent(plain);
+      params = plain;
     }
+    const record = describeSent(params);
     setSent((s) => ({ ...s, [next.index]: record }));
     if (reply) {
       const id = reply.clip.clip_id;
@@ -913,7 +920,7 @@ function Episode(props: {
       pending.current.add(id);
       chapterOf.current.set(id, next.index);
       queuedAt.current.set(id, t0);
-      recent.current = [...recent.current, next.text].slice(-RECENT_PROMPTS);
+      recent.current = [...recent.current, String(params.prompt)].slice(-RECENT_PROMPTS);
       queued.current.add(id);
       setState(next.index, "building");
       say(`queued  ch${next.index + 1}`);
@@ -1483,11 +1490,11 @@ function Episode(props: {
             )}
           </div>
         </div>
-        {/* The show style, the language and search, in the bar above the picture (the TV stands over the bar
-            in the theater so this row can reach up into it). On a narrower screen only the search stays. */}
+        {/* The same native pickers sit behind their icons when the bar is narrow. */}
         <div className="wtv-top">
           <label className="wtv-vibe" title={styleTitle}>
             <span className="wtv-sr">Show style</span>
+            <span className="wtv-vibe-emoji" aria-hidden="true">{serious ? "🎞️" : VIBES[vibe].emoji}</span>
             {stylePicker}
           </label>
           {props.languagePicker}
@@ -1737,21 +1744,21 @@ function describeSent(params: Record<string, unknown>): string {
   return `${String(params.prompt)}\n\n(${notes.join(", ")})`;
 }
 
-/** A plain prompt for when the director is unavailable. */
+/** Keep the planned action and camera path even if the director or a reference picture fails. */
 function fallbackPrompt(c: PlannedChapter, p: Plan, format: ClipFormat, lang: string): string {
-  const line = spokenLine({ line: c.line, voice: p.voice ?? "", onScreen: c.host, subject: format.kind === "ref2va" && Boolean(format.host) && c.host, lang });
-  if (format.kind === "t2va") {
-    return `integrated_multimodal_description:\n[Shot 1] ${musicBed(fallbackMusic(c))}${line} The line starts in the first second of the shot, with no silent lead-in, and is heard over the whole of the action: ${c.beat} ${p.bible} Slow push in. No on-screen text.\n\noverall_soundscape:\nAmbient sound of the scene under the narration.\n\nnon_diegetic_music:\n${fallbackMusic(c)}`;
-  }
-  const article = format.pictures > (format.host ? 1 : 0) ? (format.host ? 2 : 1) : 0;
-  const subjects = [
-    format.host ? "<Subject 1> is the host from <Picture 1>, retaining their face, hair and clothes exactly." : "",
-    article ? `<Subject ${article}> is the subject from <Picture ${article}>, retaining its appearance.` : "",
-    format.tail ? `<Video ${format.tail}> is the previous clip; this clip continues directly from its final moments.` : "",
-  ]
-    .filter(Boolean)
-    .join("\n");
-  return `subject_definitions:\n${subjects}\n\nsummary:\n${format.tail ? "[video continuation]" : "[reference generation]"} ${c.title}.\n\nretention_analysis:\n${format.host ? "<Subject 1>: fully_preserved - the same host as in every other clip.\n" : ""}${article ? `<Subject ${article}>: fully_preserved - retain the defined appearance.\n` : ""}${format.tail ? `<Video ${format.tail}>: continue its final moment.` : ""}\n\ndetailed_description:\n[Shot 1] ${musicBed(fallbackMusic(c))}${line} The line starts in the first second of the shot, with no silent lead-in, and is heard over the whole of the action: ${c.beat} ${p.bible} Slow push in. No on-screen text.\n\noverall_soundscape:\nAmbient sound of the scene under the narration.\n\nnon_diegetic_music:\n${fallbackMusic(c)}`;
+  return assemblePrompt(
+    {
+      subject: "",
+      summary: c.title,
+      shot: [c.beat, c.camera, p.bible].filter(Boolean).join(" "),
+      manner: "",
+      soundscape: "The sound of the action against the ambience of the place, under the narration.",
+      music: fallbackMusic(c),
+    },
+    { line: c.line, voice: p.voice ?? "", onScreen: c.host, lang },
+    format,
+    p.look,
+  );
 }
 
 /**

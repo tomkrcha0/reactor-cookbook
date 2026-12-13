@@ -36,9 +36,15 @@ await check("root is the home page, with its line-up", async () => {
 });
 
 await check("article page is proxied with the client injected", async () => {
-  const html = await (await fetch(`${base}/wiki/Octopus`)).text();
-  expect(html.includes('id="wtv-data"'), "no #wtv-data block: the Worker did not rewrite the page");
-  expect(/"watchable":true/.test(html), "the page is not marked watchable");
+  const html = await (await fetch(`${base}/wiki/Octopus?vibe=scifi`)).text();
+  const block = html.match(/<script[^>]*id="wtv-data"[^>]*>([^<]+)<\/script>/);
+  expect(block, "no #wtv-data block: the Worker did not rewrite the page");
+  const page = JSON.parse(block[1]);
+  expect(page.watchable, "the page is not marked watchable");
+  const styles = Object.keys(page.styles);
+  expect(styles[0] === "auto" && styles[1] === "kids", "the pickers should start with Surprise me and Kids' TV");
+  expect(page.vibe === "scifi" && page.styles.scifi, "the sci-fi watch link did not select its style");
+  expect(page.styles.romcom?.label === "Romantic Comedy", "the romcom picker label should be Romantic Comedy");
   expect(/<script type="module" src="[^"]*(wtv-client\.js|main\.tsx)">/.test(html), "the client script is not injected");
 });
 
@@ -57,6 +63,8 @@ await check("planner (/api/plan)", async () => {
   const data = await res.json();
   expect(res.ok && data.plan?.chapters?.length >= 3, data.error ?? `status ${res.status}`);
   plan = data.plan;
+  expect(plan.look?.trim(), "the plan has no visual style");
+  expect(plan.chapters.every((chapter) => chapter.camera?.trim()), "a chapter has no camera direction");
   const fallback = data.model === "@cf/openai/gpt-oss-20b" ? " (the Workers AI fallback: see README, Change the LLM)" : "";
   const kept = data.cached ? " (from the cache: the planner was not called)" : "";
   return `"${plan.show}", ${plan.chapters.length} chapters, written by ${data.model}${fallback}${kept}`;
@@ -72,6 +80,7 @@ if (plan) {
         title: "Octopus",
         show: plan.show,
         format: plan.format,
+        look: plan.look,
         bible: plan.bible,
         voice: plan.voice,
         chapter,
@@ -84,6 +93,7 @@ if (plan) {
     const data = await res.json();
     expect(res.ok && typeof data.prompt === "string", data.error ?? `status ${res.status}`);
     expect(data.prompt.includes("<d>[English]"), "the prompt has no spoken line");
+    expect(data.prompt.includes(plan.look.trim()), "the prompt lost the plan's visual style");
     expect(typeof plan.voice === "string", "the plan has no voice");
     expect(data.prompt.includes(plan.voice.trim().replace(/[.,;:\s]+$/, "")), "the prompt does not repeat the plan's voice");
     if (!chapter.host) expect(data.prompt.includes("says in an off-screen voiceover"), "an off-screen line is not marked as a voiceover");

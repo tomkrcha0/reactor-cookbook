@@ -62,6 +62,7 @@ export function directorBody(page: Pick<PageData, "title" | "lang">, p: Plan, se
     lang: page.lang,
     show: p.show,
     format: p.format,
+    look: p.look,
     bible: p.bible,
     voice: p.voice,
     chapter,
@@ -71,6 +72,8 @@ export function directorBody(page: Pick<PageData, "title" | "lang">, p: Plan, se
     recent,
     clip,
     nextBeat: p.chapters[index + 1]?.beat,
+    // The opening often falls outside the recent clips by the time the editor's chosen close is filmed.
+    openingBeat: index > 0 && index === p.chapters.length - 1 ? p.chapters[0].beat : undefined,
   };
 }
 

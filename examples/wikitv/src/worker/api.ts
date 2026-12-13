@@ -255,10 +255,11 @@ const DirectorBody = z.object({
   title: upTo(300),
   show: upTo(300),
   format: upTo(300),
+  look: upTo(400).optional(),
   bible: upTo(4000),
   /** The plan's voice. Optional, so an open page from before it existed still works. */
   voice: upTo(400).optional(),
-  chapter: KeptChapterSchema.extend({ title: upTo(300), beat: upTo(2000), line: upTo(800) }),
+  chapter: KeptChapterSchema.extend({ title: upTo(300), beat: upTo(2000), camera: upTo(600).optional(), line: upTo(800) }),
   number: z.number().int().positive(),
   total: z.number().int().positive(),
   picture: upTo(400).optional(),
@@ -268,6 +269,7 @@ const DirectorBody = z.object({
     z.object({ kind: z.literal("ref2va"), pictures: z.number().int().min(0).max(9), tail: z.number().int().min(1).max(4).nullable(), host: z.boolean().optional() }),
   ]),
   nextBeat: upTo(2000).optional(),
+  openingBeat: upTo(2000).optional(),
   /** The article's Wikipedia language code. Optional, so an open page from before it existed still works. */
   lang: z.string().max(20).optional().transform(cleanLang),
 });
@@ -301,7 +303,7 @@ export async function director(req: Request, env: Env, ctx: ExecutionContext): P
       shot = output;
       if (key) keep(env, ctx, key, shot);
     }
-    const prompt = assemblePrompt(shot, { line: parsed.data.chapter.line, voice: parsed.data.voice ?? "", onScreen: parsed.data.chapter.host, lang: parsed.data.lang }, parsed.data.clip);
+    const prompt = assemblePrompt(shot, { line: parsed.data.chapter.line, voice: parsed.data.voice ?? "", onScreen: parsed.data.chapter.host, lang: parsed.data.lang }, parsed.data.clip, parsed.data.look);
     return json(kept ? { prompt, cached: true } : { prompt });
   } catch (error) {
     console.error("director failed", error);

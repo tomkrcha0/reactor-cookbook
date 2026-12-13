@@ -26,14 +26,14 @@ and the later chapters are filmed while the earlier ones play.
   Codex, Wikimedia's design system: white and light grey panels with grey
   borders, headings in Wikipedia's serif with a rule under them, links and the
   main action in Wikipedia's blue, and no web fonts. The home page is laid out
-  like Wikipedia's Main Page. The TV is a light grey set on the white page, its
+  like Wikipedia's Main Page. On desktop the TV is a light grey set on the white page, its
   screen's corners rounded like an old CRT's, and the article's name sits over
   the picture the way Wikipedia heads an article: "From Wikipedia, the free
   encyclopedia". The narration runs along the bottom as subtitles.
 - **Press Watch.** While the episode is planned, the page turns into an old TV
   tuning in a weak channel: light snow and wavering rows that clear as the
   tuner homes in, until it locks on. Then the page shrinks into a TV and the episode
-  starts. Under the picture is the player's white panel, and in it the
+  starts. On desktop the player's white panel sits under the picture. The
   chapters are a row of thumbnails framed as Wikipedia frames a picture, one per
   chapter, each with a picture from the article or one drawn for it once the
   episode is on air (nothing waits for those; until then a chapter shows the
@@ -52,7 +52,10 @@ and the later chapters are filmed while the earlier ones play.
   related article, a programme of its own, and so on until you turn it off.
   After three articles with no touch, click or key it stops and asks whether
   you are still watching.
-- **Every screen.** The picture takes the screen's shape. A phone or tablet
+- **Every screen.** In narrow windows and on phones, the picture fills the
+  player from the top bar to the bottom edge. A dark gradient keeps the
+  controls readable over the video. Tap the scenario icon or the globe beside
+  search to change the show style or language. A phone or tablet
   held upright asks the model for a 9:16 picture (`setCanvas`) that fills the
   screen; a computer, or a tablet or phone held sideways, gets 16:9 edge to
   edge. On a computer or a tablet the thumbnails sit between the panel's keys;
@@ -72,13 +75,15 @@ and the later chapters are filmed while the earlier ones play.
   On a phone or tablet, Share opens the device's own share sheet (Messages,
   Instagram, TikTok, WhatsApp…), with the video attached where the browser can
   share files. Nothing is uploaded.
-- **Show styles.** Nature documentary, breaking news, 3am infomercial, kids' TV,
-  movie trailer, history reenactment, West Coast rap, Austrian bodybuilder, 80s
-  glam rock, cooking show, sports commentary, film noir, telenovela or bedtime
-  story. The TV shows the style and lets you switch it while you watch: the
-  episode starts over in the new one. Serious topics (wars,
-  disasters, victims, illness) always get a respectful documentary, whatever
-  style you pick.
+- **Show styles.** Pick **Surprise me** or choose a show. Try a bee's flight
+  through a giant flower in **Kids' TV**, a survey crew's first encounter with
+  an octopus in **Sci-fi**, or a pair of rivals reaching for the same slice of
+  pizza in **Romantic Comedy**. Other choices include nature documentary, adventure,
+  fantasy, thriller, horror, mockumentary, stop motion, breaking news, 3am
+  infomercial, movie trailer, history reenactment, West Coast rap, Austrian
+  bodybuilder, 80s glam rock, cooking show, sports commentary, film noir,
+  telenovela and bedtime story. Switching styles starts a new episode.
+  Serious topics always get a respectful documentary.
 - **Remix.** A small button in the bar helps visitors make their own copy.
 
 ![The Octopus article with the WikiTV bar on top](./public/screenshot-page.jpg)
@@ -217,9 +222,9 @@ When you press Watch:
    other stories as further parts that tell one story from the article, each with what we see, the line the host says, and an article
    picture to use, if any.
 2. **Direct** (`/api/director`). For each chapter, the director describes the
-   shot: who is on screen, the action, the camera, the sounds, the music. The
-   app turns that into Pika H3 Flex's prompt format and adds the planner's line
-   word for word, so the facts can't drift.
+   action, performances and sound along the camera path planned for that
+   scene. The app adds the episode's visual style and the exact spoken line
+   to each Pika H3 Flex prompt.
 3. **Film** (`src/client/Episode.tsx`). The browser opens a session on
    `reactor/pika-h3-flex` with a token from `/api/token` and queues each chapter
    as a clip of 8 to 15 seconds (as long as its line takes to say), two ahead of the one playing. A new scene starts a fresh

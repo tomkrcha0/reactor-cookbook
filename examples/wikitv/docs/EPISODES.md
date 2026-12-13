@@ -58,7 +58,8 @@ and `planMessage()` in `src/shared/show.ts`, and `PlanSchema` in
 | --- | --- |
 | `show` | A made-up name for this episode's show. |
 | `format` | The kind of show, for example "nature documentary". |
-| `bible` | The look and sound that stay the same all episode: the host's name, looks, clothes and voice, the set, the style, the music. The video model remembers nothing between clips, so every clip repeats it. |
+| `look` | A short English sentence naming the medium, palette, texture and lighting. The app puts it into every video prompt, including close-ups and shots made without the director. |
+| `bible` | The host, recurring actors, sets and music. The director uses these details to describe the people and places in each shot. |
 | `voice` | The host's voice as one phrase: who speaks (gender, age), their role in the show ("a West Coast rapper"), pitch, timbre, pace, accent, and the delivery: how they perform every line ("rapping every line in a laid-back, rhythmic flow that rides the beat"). Each show style in `VIBES` has its own `delivery`, which the planner ends the voice with; a serious episode always gets a calm, measured one. The app puts the voice in every clip word for word, so neither the voice nor the performance drifts. |
 | `hook` | The most surprising true thing in the article, and the question it raises. Written first: chapter 1 opens on it, the episode is its answer, and the close lands it. The app doesn't use this field itself. |
 | `facts` | The facts the episode teaches, one per chapter, as plain statements with no style, written before any narration. The first says what the subject is, where and when. Each line then tells its fact in the host's voice, so a style can change how a fact is said but not drop it. The script editor checks each rewritten line against its chapter's fact, so `/api/plan` keeps the list only when it has exactly one fact per chapter. |
@@ -73,8 +74,9 @@ Each chapter (`ChapterSchema`):
 | `section` | The article section it covers (0 is the introduction). |
 | `dark` | `true` for a war, a dictatorship, a disaster, deaths and the like. Those chapters get a plain title and no jokes, even in a funny episode. |
 | `title` | The chapter title shown on screen. |
-| `beat` | What we see: the thing the line explains, as one action that fits in one clip. Most chapters are a scene with actors playing the fact out; the rest are B-roll. Either way it starts with the kind of shot: a close-up on a face, a two-shot, a tracking shot; or a drone flyover, an unlabeled map with a push in, a macro close-up, a time-lapse, archive-style film. |
-| `line` | What the host says: this chapter's passage of the narration. It picks up from the previous line, tells one true fact from that section, and ends by rounding off its scene (what the fact meant or led to). The last chapter rounds off the episode: it answers the cold open and ends on the host's own goodbye. It is spoken as written and shown as captions. `fitLine()` shortens a line over 34 words at a clause end, since the Workers AI fallback often writes 30 or more, and makes sure it ends with `.`, `?` or `!`. |
+| `beat` | What happens in the scene. The actors have a task and react to what changes. A wildlife shot can follow the animal alone. The beat also supplies the chapter thumbnail. |
+| `camera` | One continuous move in English. It describes the first framing, the path through the scene and what comes into view. It travels with the chapter if the script editor changes the order. |
+| `line` | What the host says: this chapter's passage of the narration. It picks up from the previous line, tells one true fact from that section, and ends by rounding off its scene (what the fact meant or led to). The last chapter rounds off the episode: it answers the cold open and ends on the host's own goodbye. It is spoken as written and shown as captions. `fitLine()` shortens a line over 28 words at a clause end, since the Workers AI fallback often writes 30 or more, and makes sure it ends with `.`, `?` or `!`. |
 | `picture` | An article picture to use, or `null`. Never a picture of a person. |
 | `host` | `true` if the host is on screen in this chapter (the first, and about a third of the rest); `false` if we only hear them over the subject. |
 | `cut` | `true` starts a new scene; `false` continues the previous one. |
@@ -108,7 +110,7 @@ asks for the next part's plan and script edit, and adds its chapters to the
 end of the running order. The production line goes on into them as if they
 were more chapters of the same episode, so the next part's first clip is
 filmed while the last ones of the part before it play. The joined part keeps
-the first part's show name and the host's voice, and the host's caught face
+the first part's show name, look and voice, and the host's caught face
 (see "The host") goes on with it. The film strip and the control room grow by
 the new chapters, and a last note on the strip still skips ahead to the part
 after the ones joined (a link can also open one, `?part=2`): that starts the
@@ -194,58 +196,36 @@ style or part of the same article looks at none of them again. A
 portrait is the worst case: the video model copies the face, and a dictator's
 photo in a history chapter can turn the host into the dictator.
 
-### Scenes and B-roll
+### Scenes and camera movement
 
-An episode is filmed like a movie, not as narrated footage. `PLAN_RULES` asks
-for at least two chapters in three to be scenes: the format's cast, or actors
-in the dress of the time, playing the fact out. A scene's beat says who is in
-it, what each wants, the one thing that happens between them and the look on a
-face when it lands. The actors don't speak: the only voice is the host's, over
-the scene. `DIRECTOR_SYSTEM` then directs them as a film director would (where
-each starts, what each does through the clip, what crosses their faces) and
-moves the camera with the drama.
+The planner writes two directions for a chapter. The `beat` might have a
+beekeeper lift a frame into the light while an apprentice follows one bee
+with a finger. The `camera` might run along the rim of the frame at the bee's
+height until a whole field of wax cells comes into view. The actor gives us
+a reason to look and the move shows us what they found.
 
-The other chapters are B-roll, cut in between scenes and never two in a row.
-`PLAN_RULES` gives the planner an editor's kit for it: where it is (an unlabeled map or globe, a view
-from orbit), the place itself (a drone flyover, a top-down aerial), time
-passing (a time-lapse), the detail (a macro close-up), the past (a
-reenactment, archive-style film), how it works (a demonstration, a scale
-model) and the scale. An episode uses at least three kinds, never the same one
-twice in a row, plus the kinds its show style lists. The director then writes
-each kind by its craft: an aerial's height and flight path, a film stock, a
-macro's sliver of focus.
+`PLAN_FUNNY` gives the planner a five-shot example and asks it to vary the
+size and pace of the shots. A low drone flight can reveal the scale of a
+place. In a miniature world, the equivalent might be a flight over a model
+city. A separate close-up shows the detail that explains the fact. The first
+image raises a question and the last returns to it with the answer.
+`PLAN_SERIOUS` leaves out these performance cues. A dark chapter also calls
+for quiet observation, whatever the surrounding show's style.
 
-Maps are filmed as real things with no lettering on them, because the video
-model garbles text. Charts, diagrams, overlays and tickers are still out, and
-so are map *pictures* from the article as references. The one screen allowed
-is a studio's wall behind the host, below.
+The same fact can play very differently across the styles in `VIBES`.
+For instance, a pollinator reaching a flower might be an expedition across
+a landscape of petals in Adventure, a first encounter observed by a survey
+crew in Sci-fi, or two clay performers assembling a flower in Stop motion.
+The invented characters and their actions stay in the images. The editor uses each chapter's
+fact, or its draft line when the fact is missing, as the source for narration.
 
-### Rich pictures
-
-A plain picture of the right thing is still a dull clip, so both steps are told
-to fill the frame.
-
-- **The planner** shows each fact at its richest true moment (the forge with
-  the sparks flying, not the sword in a case) and gives every beat the hour and
-  its light, the life around the subject and something moving in the air. Two
-  or three chapters, at the story's turn and its payoff, are set pieces staged
-  at full scale. The world changes from chapter to chapter: day and night,
-  indoors and out, vast and intimate. The bible states the look the way a
-  cinematographer would pitch it: lens and format, a grade of three named
-  colours, the signature light.
-- **The director** builds the world around the beat's subject and action:
-  depth in three layers (something close to the lens, the subject, a far
-  background), a light with a source and an hour, air the light can catch,
-  at least two things moving besides the main action, and materials and
-  colours by name. It is still one action and one camera move: the richness
-  is in the world, not in more events.
-
-In a dark chapter the richness is in the place and its light. No weapon is
-fired or raised and nobody is seen hurt, even when the beat mentions it;
-`directorMessage()` repeats that for each dark chapter.
-
-Shots are longer for it: the director writes 4-6 sentences instead of 3-5, and
-in tests the assembled prompts grew by about a sixth to a half.
+`directorBody()` in `src/client/prefetch.ts` sends the closing chapter the
+opening beat even when it has fallen out of the recent clips. This follows
+the editor's running order. `directorMessage()` gives the director the actual
+clip duration from the edited line. The director combines the camera path,
+action and performance into one uninterrupted shot, and gives the action
+a sound that changes with the camera's distance. A continuation picks up
+the previous shot's motion. A fresh scene can change scale or viewpoint.
 
 ### The host on screen
 
@@ -281,7 +261,7 @@ An article from another Wikipedia (`?lang=cs`) gets an episode in its own
 language. `languageName()` turns the edition's code into the language's English
 name. The planner and the script editor write everything that is said or shown
 as text (show name, titles, lines) in that language, and keep `format`,
-`bible`, `voice` and every `beat` in English, because those are instructions
+`look`, `bible`, `voice`, `beat` and `camera` in English, because those are instructions
 for the video model. The director writes its fields in English too, and
 `spokenLine()` tags the line with the language, `<d>[Czech] …</d>`, which is
 how MiniMax H3 is told what to speak. Its model card lists Arabic, Chinese,
@@ -408,9 +388,10 @@ most, because every clip is speech from start to finish:
   helped much less for a host speaking on camera.
 
 The director also sees the last few prompts (`EPISODE.recentPrompts`), so a
-continuing scene stays consistent. If the director fails, `fallbackPrompt()` in
-`Episode.tsx` writes a simple prompt from the chapter and the bible, and the
-episode carries on.
+continuing scene stays consistent. If the director or a reference picture
+fails, `fallbackPrompt()` in `Episode.tsx` passes the planned action, camera
+path and bible to the same `assemblePrompt()` used by the Worker. The next
+chapter sees the prompt that was actually sent.
 
 ## Keeping the host the same
 
@@ -497,12 +478,10 @@ recording is held, only once the picture has stopped.
 
 ### Switching the style
 
-The TV shows the show style twice: as a tag over the title on the picture,
-and as a picker. On a wide screen
-the picker is the one from the article's bar, in the bar above the picture;
-on every screen it is also in the menu behind the ☰ key at the right of the
-player's panel. Picking another
-one starts the episode over in that style: `changeVibe()` in `App.tsx` calls
+The show style and language pickers sit beside search above the picture.
+On narrow screens the selected scenario's emoji and a globe open the same
+native pickers. Both are also available in the ☰ menu.
+Picking another style restarts the episode. `changeVibe()` in `App.tsx` calls
 `restart()`, which gives the TV a new episode, with a new plan and a new video
 session, the same way a part that is skipped to starts. The TV goes back to its tuning
 screen, for a few seconds when someone has watched the article in that style
